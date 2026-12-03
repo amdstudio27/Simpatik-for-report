@@ -76,7 +76,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
         </div>
         <div className="student-cover-field nis-field">
           <label>NIS/NISN</label>
-          <strong>{[value(student.nis), value(student.nisn)].filter(Boolean).join(' / ')}</strong>
+          <strong>{display([value(student.nis), value(student.nisn)].filter(Boolean).join(' / '))}</strong>
         </div>
         <div className="ministry-title">
           <strong>KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN</strong>
@@ -154,8 +154,8 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <p>{signPlace}{acceptedDate ? ', ' + acceptedDate : ''}</p>
           <p>Kepala Sekolah,</p>
           <div className="signature-space"></div>
-          <strong>{headmaster}</strong>
-          <span>NIP. {value(school?.nip_kepala_sekolah)}</span>
+          <strong>{display(headmaster)}</strong>
+          <span>NIP. {display(school?.nip_kepala_sekolah)}</span>
         </div>
       </section>
     </>
