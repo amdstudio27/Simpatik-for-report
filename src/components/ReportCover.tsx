@@ -21,10 +21,12 @@ type SchoolRow = {
 
 const TUT_WURI_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png/500px-Logo-Tut-Wuri-Handayani-PNG-Warna.png';
 const NSS = '202190109003';
+const SCHOOL_LOGO = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
 
 function value(input: string | number | null | undefined) {
   return input === null || input === undefined ? '' : String(input).trim();
 }
+function display(input: string | number | null | undefined) { const text = value(input); return text || '-'; }
 function dateId(input: string | null) {
   if (!input) return '';
   const date = new Date(input + 'T00:00:00');
@@ -40,33 +42,6 @@ function schoolAddress(school: SchoolRow | null) {
   return [address, !hasDistrict && district ? 'Kec. ' + district : '', value(school?.kabupaten), value(school?.provinsi)]
     .filter(Boolean).join(', ');
 }
-function SchoolEmblem({ watermark = false }: { watermark?: boolean }) {
-  return (
-    <svg className={watermark ? 'school-emblem watermark-emblem' : 'school-emblem'} viewBox="0 0 300 300" role="img" aria-label="Lambang SMP Islam Al-Wasi’">
-      <defs>
-        <linearGradient id="emblemGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8bc34a"/><stop offset="1" stopColor="#087c43"/></linearGradient>
-        <linearGradient id="emblemGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f8dc61"/><stop offset="1" stopColor="#b78319"/></linearGradient>
-      </defs>
-      <path d="M147 14 C130 2 133 27 151 35 C168 27 166 2 147 14Z" fill="#d5a51d"/>
-      <path d="M149 28 L149 48" stroke="#b78319" strokeWidth="3"/>
-      <path d="M146 48 C112 37 73 52 55 84 C38 113 49 151 70 177" fill="none" stroke="#c69b22" strokeWidth="8" strokeLinecap="round"/>
-      <path d="M154 48 C190 36 229 52 247 84 C264 113 253 151 232 177" fill="none" stroke="#16834a" strokeWidth="8" strokeLinecap="round"/>
-      {Array.from({length:8},(_,i)=><path key={'w'+i} d={`M${57+i*2} ${82+i*12} q-18 -18 -22 -3 q18 5 24 14`} fill="#e4bd36" stroke="#a17a12" strokeWidth="1.5"/>)}
-      {Array.from({length:8},(_,i)=><path key={'l'+i} d={`M${243-i*2} ${82+i*12} q18 -18 22 -3 q-18 5 -24 14`} fill="#2c9b55" stroke="#126c39" strokeWidth="1.5"/>)}
-      <circle cx="150" cy="128" r="73" fill="#f7faf5" stroke="#16834a" strokeWidth="6"/>
-      <path d="M91 107 q15 -15 27 -5 l8 10 -12 12 -19 -3Z M143 78 l12 -8 11 14 -8 17 -12 -4Z M167 117 l15 -8 12 12 -6 18 -16 3Z M123 148 l12 -8 15 11 -5 18 -16 4Z M180 157 l11 -7 12 10 -5 14 -15 1Z" fill="#4b9860"/>
-      <path d="M119 179 L181 179 L193 221 L107 221Z" fill="url(#emblemGold)" stroke="#8c6817" strokeWidth="3"/>
-      <path d="M150 177 L150 221" stroke="#805b12" strokeWidth="3"/>
-      <path d="M75 225 Q150 250 225 225 L214 251 Q150 273 86 251Z" fill="url(#emblemGreen)" stroke="#075b32" strokeWidth="3"/>
-      <path d="M85 238 Q150 257 215 238" fill="none" stroke="#f6d65a" strokeWidth="3"/>
-      <path d="M70 261 Q150 285 230 261 L218 281 Q150 298 82 281Z" fill="#087c43" stroke="#075b32" strokeWidth="2"/>
-      <path d="M105 220 Q150 205 195 220 L150 248Z" fill="#fff" stroke="#785a22" strokeWidth="3"/>
-      <path d="M150 220 L150 249" stroke="#785a22" strokeWidth="2"/>
-      <text x="150" y="274" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">AL-WASI’</text>
-    </svg>
-  );
-}
-
 function CoverPages({ student, school }: { student: StudentRow; school: SchoolRow | null }) {
   const schoolName = value(school?.nama_sekolah) || 'SMP Islam Al-Wasi’';
   const npsn = value(school?.npsn) || '40300223';
@@ -94,10 +69,10 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <p>{address}</p>
           <p>{phone ? 'Telp. ' + phone : ''}{email ? ' · email: ' + email : ''}</p>
         </div>
-        <SchoolEmblem />
+        <img className="school-logo cover-school-logo" src={SCHOOL_LOGO} alt="Logo resmi SMP Islam Al-Wasi’" />
         <div className="student-cover-field">
           <label>Nama Peserta Didik</label>
-          <strong>{value(student.nama)}</strong>
+          <strong>{display(student.nama)}</strong>
         </div>
         <div className="student-cover-field nis-field">
           <label>NIS/NISN</label>
@@ -110,7 +85,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
       </section>
 
       <section className="cover-sheet cover-page-two">
-        <SchoolEmblem watermark />
+        <img className="school-logo watermark-logo" src={SCHOOL_LOGO} alt="" aria-hidden="true" />
         <h2>RAPOR PESERTA DIDIK</h2>
         <h3>SEKOLAH MENENGAH PERTAMA</h3>
         <h3>(SMP)</h3>
@@ -118,18 +93,18 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <div><b>Nama Sekolah</b><span>:</span><span>{schoolName}</span></div>
           <div><b>NSS</b><span>:</span><span>{NSS}</span></div>
           <div><b>NPSN</b><span>:</span><span>{npsn}</span></div>
-          <div><b>Alamat Sekolah</b><span>:</span><span>{value(school?.alamat)}</span></div>
-          <div><b></b><span></span><span>{phone ? 'HP. ' + phone : ''}</span></div>
-          <div><b>Kecamatan</b><span>:</span><span>{value(school?.kecamatan)}</span></div>
+          <div><b>Alamat Sekolah</b><span>:</span><span>{display(school?.alamat)}</span></div>
+          <div><b></b><span></span><span>{phone ? 'HP. ' + phone : '-'}</span></div>
+          <div><b>Kecamatan</b><span>:</span><span>{display(school?.kecamatan)}</span></div>
           <div><b>Kabupaten/Kota</b><span>:</span><span>{value(school?.kabupaten).replace(/^Kabupaten\s+/i, '')}</span></div>
-          <div><b>Provinsi</b><span>:</span><span>{value(school?.provinsi)}</span></div>
-          <div><b>Website</b><span>:</span><span>{websiteLabel(school?.website)}</span></div>
-          <div><b>E-mail</b><span>:</span><span>{email}</span></div>
+          <div><b>Provinsi</b><span>:</span><span>{display(school?.provinsi)}</span></div>
+          <div><b>Website</b><span>:</span><span>{display(websiteLabel(school?.website))}</span></div>
+          <div><b>E-mail</b><span>:</span><span>{display(email)}</span></div>
         </div>
       </section>
 
       <section className="cover-sheet cover-page-three">
-        <SchoolEmblem watermark />
+        <img className="school-logo watermark-logo" src={SCHOOL_LOGO} alt="" aria-hidden="true" />
         <h2>PETUNJUK PENGGUNAAN</h2>
         <ol>
           <li>Laporan Capaian Hasil Belajar ini digunakan selama peserta didik mengikuti pembelajaran di Sekolah Menengah Pertama.</li>
@@ -147,33 +122,33 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
       </section>
 
       <section className="cover-sheet cover-page-four">
-        <SchoolEmblem watermark />
+        <img className="school-logo watermark-logo" src={SCHOOL_LOGO} alt="" aria-hidden="true" />
         <h2>KETERANGAN TENTANG DIRI PESERTA DIDIK</h2>
         <div className="biodata-list">
-          <div><b>1. Nama Peserta Didik (lengkap)</b><span>:</span><span>{value(student.nama)}</span></div>
+          <div><b>1. Nama Peserta Didik (lengkap)</b><span>:</span><strong className="student-name-value">{display(student.nama)}</strong></div>
           <div><b>2. Nomor Induk Siswa/NISN</b><span>:</span><span>{[value(student.nis), value(student.nisn)].filter(Boolean).join(' / ')}</span></div>
-          <div><b>3. Tempat dan Tanggal Lahir</b><span>:</span><span>{birth}</span></div>
-          <div><b>4. Jenis Kelamin</b><span>:</span><span>{gender}</span></div>
-          <div><b>5. Agama</b><span>:</span><span>{value(student.agama)}</span></div>
-          <div><b>6. Status dalam Keluarga</b><span>:</span><span>{value(student.status_dalam_keluarga)}</span></div>
-          <div><b>7. Anak ke</b><span>:</span><span>{value(student.anak_ke)}</span></div>
-          <div><b>8. Alamat Peserta Didik</b><span>:</span><span>{value(student.alamat)}</span></div>
-          <div><b>9. Nomor Telepon Rumah</b><span>:</span><span>{studentPhone}</span></div>
-          <div><b>10. Sekolah/Madrasah Asal</b><span>:</span><span>{value(student.asal_sekolah)}</span></div>
+          <div><b>3. Tempat dan Tanggal Lahir</b><span>:</span><span>{display(birth)}</span></div>
+          <div><b>4. Jenis Kelamin</b><span>:</span><span>{display(gender)}</span></div>
+          <div><b>5. Agama</b><span>:</span><span>{display(student.agama)}</span></div>
+          <div><b>6. Status dalam Keluarga</b><span>:</span><span>{display(student.status_dalam_keluarga)}</span></div>
+          <div><b>7. Anak ke</b><span>:</span><span>{display(student.anak_ke)}</span></div>
+          <div><b>8. Alamat Peserta Didik</b><span>:</span><span>{display(student.alamat)}</span></div>
+          <div><b>9. Nomor Telepon Rumah</b><span>:</span><span>{display(studentPhone)}</span></div>
+          <div><b>10. Sekolah/Madrasah Asal</b><span>:</span><span>{display(student.asal_sekolah)}</span></div>
           <div className="biodata-subhead"><b>11. Diterima di Sekolah ini</b></div>
-          <div className="biodata-indent"><b>Di Kelas</b><span>:</span><span>{value(student.kelas?.nama)}</span></div>
-          <div className="biodata-indent"><b>Pada Tanggal</b><span>:</span><span>{acceptedDate}</span></div>
+          <div className="biodata-indent"><b>Di Kelas</b><span>:</span><span>{display(student.kelas?.nama)}</span></div>
+          <div className="biodata-indent"><b>Pada Tanggal</b><span>:</span><span>{display(acceptedDate)}</span></div>
           <div className="biodata-subhead"><b>12. Nama Orang Tua</b></div>
-          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{value(student.nama_ayah)}</span></div>
-          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{value(student.nama_ibu)}</span></div>
-          <div><b>13. Alamat Orang Tua</b><span>:</span><span>{value(student.alamat_orang_tua)}</span></div>
-          <div><b>14. Nomor Telepon Rumah/HP</b><span>:</span><span>{parentPhone}</span></div>
+          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{display(student.nama_ayah)}</span></div>
+          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{display(student.nama_ibu)}</span></div>
+          <div><b>13. Alamat Orang Tua</b><span>:</span><span>{display(student.alamat_orang_tua)}</span></div>
+          <div><b>14. Nomor Telepon Rumah/HP</b><span>:</span><span>{display(parentPhone)}</span></div>
           <div className="biodata-subhead"><b>15. Pekerjaan Orang Tua</b></div>
-          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{value(student.pekerjaan_ayah)}</span></div>
-          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{value(student.pekerjaan_ibu)}</span></div>
-          <div><b>16. Nama Wali Peserta Didik</b><span>:</span><span>{value(student.nama_wali)}</span></div>
-          <div><b>17. Alamat Wali Peserta Didik</b><span>:</span><span>{value(student.alamat_wali)}</span></div>
-          <div><b>18. Pekerjaan Wali Peserta Didik</b><span>:</span><span>{value(student.pekerjaan_wali)}</span></div>
+          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{display(student.pekerjaan_ayah)}</span></div>
+          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{display(student.pekerjaan_ibu)}</span></div>
+          <div><b>16. Nama Wali Peserta Didik</b><span>:</span><span>{display(student.nama_wali)}</span></div>
+          <div><b>17. Alamat Wali Peserta Didik</b><span>:</span><span>{display(student.alamat_wali)}</span></div>
+          <div><b>18. Pekerjaan Wali Peserta Didik</b><span>:</span><span>{display(student.pekerjaan_wali)}</span></div>
         </div>
         <div className="signature-block">
           <p>{signPlace}{acceptedDate ? ', ' + acceptedDate : ''}</p>
