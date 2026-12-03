@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, FileDown, LoaderCircle, Printer, Search, Users } from 'lucide-react';
+import { AlertCircle, FileDown, LoaderCircle, Printer, Search, Users, Maximize2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import '../report-cover.css';
 
@@ -69,7 +69,9 @@ function studentBirth(student: StudentRow) {
   return [place, date].filter(Boolean).join(', ');
 }
 function schoolAddress(school: SchoolRow | null) {
-  return [text(school?.alamat), school?.kecamatan ? 'Kec. ' + school.kecamatan : '', school?.kabupaten, school?.provinsi]
+  const address = text(school?.alamat);
+  const hasDistrict = /kec\.?\s/i.test(address);
+  return [address, !hasDistrict && school?.kecamatan ? 'Kec. ' + school.kecamatan : '', school?.kabupaten, school?.provinsi]
     .filter(Boolean).join(', ');
 }
 
@@ -197,6 +199,7 @@ export default function ReportCover() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [printBatch, setPrintBatch] = useState<StudentRow[] | null>(null);
+  const [expandedPreview, setExpandedPreview] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -306,7 +309,7 @@ export default function ReportCover() {
           <section className="cover-preview">
             {selectedStudent ? (
               <>
-                <div className="preview-heading"><div><strong>Pratinjau Sampul</strong><span>{text(selectedStudent.nama)} · {text(selectedStudent.kelas?.nama)}</span></div><span>4 halaman · Letter</span></div>
+                <div className="preview-heading"><div><strong>Pratinjau Sampul</strong><span>{text(selectedStudent.nama)} · {text(selectedStudent.kelas?.nama)}</span></div><button className="preview-expand" onClick={() => setExpandedPreview(true)}><Maximize2 size={14}/> Buka halaman pratinjau</button></div>
                 <div className="preview-pages"><CoverPages student={selectedStudent} school={school}/></div>
               </>
             ) : (
@@ -315,6 +318,19 @@ export default function ReportCover() {
           </section>
         </div>
       </div>
+
+      {expandedPreview && selectedStudent && (
+        <div className="cover-preview-overlay" role="dialog" aria-modal="true" aria-label="Halaman pratinjau sampul rapor">
+          <div className="cover-preview-dialog">
+            <header className="cover-preview-dialog-head">
+              <div><strong>Pratinjau Sampul Rapor</strong><span>{text(selectedStudent.nama)} · {text(selectedStudent.kelas?.nama)} · 4 halaman</span></div>
+              <button className="preview-close" onClick={() => setExpandedPreview(false)} aria-label="Tutup pratinjau"><X size={20}/></button>
+            </header>
+            <div className="cover-preview-dialog-pages"><CoverPages student={selectedStudent} school={school}/></div>
+            <footer className="cover-preview-dialog-foot"><span>Periksa seluruh halaman sebelum mencetak.</span><button className="cover-primary" onClick={() => { setExpandedPreview(false); setPrintBatch([selectedStudent]); }}><Printer size={15}/> Cetak siswa ini</button></footer>
+          </div>
+        </div>
+      )}
 
       {printBatch && (
         <div className="print-root" aria-hidden="true">
