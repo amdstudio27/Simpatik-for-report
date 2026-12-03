@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Award, BookOpenCheck, BookText, ClipboardList, FileImage, FileText, GraduationCap, House, LogOut, Menu, Printer, Settings, ShieldCheck, Trophy, Users, X, RefreshCw, AlertCircle, CheckCircle2, CircleUserRound, LoaderCircle } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+import ReportCover from './components/ReportCover';
 
 type ClassRow = {id:number;nama:string;tingkat:number};
 type StudentRow = {id:number;kelas_id:number|null;status:string};
@@ -180,7 +181,7 @@ export default function App() {
             {!loading && !dataError && totals.expected === 0 && <div className="notice"><AlertCircle size={17}/> Progres mulai dihitung setelah penilaian dibuat dan nilai siswa disimpan.</div>}
           </section>
           <p className="bottom-note"><CheckCircle2 size={16}/> Dashboard membaca data langsung dari project Supabase SIMPATIK. Belum ada data produksi yang diubah.</p>
-        </> : <section className="coming-panel"><div className="coming-icon"><FileText size={27}/></div><p className="eyebrow">MODUL RAPOR</p><h2>{active}</h2><p className="muted">Menu sudah disiapkan. Fitur operasional akan dibangun setelah struktur data dan format rapor untuk modul ini diverifikasi.</p><button className="secondary" onClick={()=>setActive('Home')}>Kembali ke Home</button></section>}
+        </> : active === 'Sampul Rapor' ? <ReportCover /> : <section className="coming-panel"><div className="coming-icon"><FileText size={27}/></div><p className="eyebrow">MODUL RAPOR</p><h2>{active}</h2><p className="muted">Menu sudah disiapkan. Fitur operasional akan dibangun setelah struktur data dan format rapor untuk modul ini diverifikasi.</p><button className="secondary" onClick={()=>setActive('Home')}>Kembali ke Home</button></section>}
       </section>
     </main>
   </div>;
