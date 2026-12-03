@@ -51,8 +51,8 @@ function SchoolEmblem({ watermark = false }: { watermark?: boolean }) {
       <path d="M149 28 L149 48" stroke="#b78319" strokeWidth="3"/>
       <path d="M146 48 C112 37 73 52 55 84 C38 113 49 151 70 177" fill="none" stroke="#c69b22" strokeWidth="8" strokeLinecap="round"/>
       <path d="M154 48 C190 36 229 52 247 84 C264 113 253 151 232 177" fill="none" stroke="#16834a" strokeWidth="8" strokeLinecap="round"/>
-      {Array.from({length:8},(_,i)=><path key={'w'+i} d={\`M\${57+i*2} \${82+i*12} q-18 -18 -22 -3 q18 5 24 14\`} fill="#e4bd36" stroke="#a17a12" strokeWidth="1.5"/>)}
-      {Array.from({length:8},(_,i)=><path key={'l'+i} d={\`M\${243-i*2} \${82+i*12} q18 -18 22 -3 q-18 5 -24 14\`} fill="#2c9b55" stroke="#126c39" strokeWidth="1.5"/>)}
+      {Array.from({length:8},(_,i)=><path key={'w'+i} d={`M${57+i*2} ${82+i*12} q-18 -18 -22 -3 q18 5 24 14`} fill="#e4bd36" stroke="#a17a12" strokeWidth="1.5"/>)}
+      {Array.from({length:8},(_,i)=><path key={'l'+i} d={`M${243-i*2} ${82+i*12} q18 -18 22 -3 q-18 5 -24 14`} fill="#2c9b55" stroke="#126c39" strokeWidth="1.5"/>)}
       <circle cx="150" cy="128" r="73" fill="#f7faf5" stroke="#16834a" strokeWidth="6"/>
       <path d="M91 107 q15 -15 27 -5 l8 10 -12 12 -19 -3Z M143 78 l12 -8 11 14 -8 17 -12 -4Z M167 117 l15 -8 12 12 -6 18 -16 3Z M123 148 l12 -8 15 11 -5 18 -16 4Z M180 157 l11 -7 12 10 -5 14 -15 1Z" fill="#4b9860"/>
       <path d="M119 179 L181 179 L193 221 L107 221Z" fill="url(#emblemGold)" stroke="#8c6817" strokeWidth="3"/>
