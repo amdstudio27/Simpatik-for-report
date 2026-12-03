@@ -30,7 +30,7 @@ function dateId(input: string | null) {
   const date = new Date(input + 'T00:00:00');
   return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
-function websiteLabel(input: string | null) {
+function websiteLabel(input: string | null | undefined) {
   return value(input).replace(/^https?:\/\//i, '').replace(/\/$/, '');
 }
 function schoolAddress(school: SchoolRow | null) {
