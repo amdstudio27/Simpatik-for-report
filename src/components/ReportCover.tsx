@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, FileDown, LoaderCircle, Printer, Search, Users } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import './report-cover.css';
+import '../report-cover.css';
 
 type ClassRow = { id: number; nama: string; tingkat: number };
 type StudentRow = {
