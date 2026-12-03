@@ -1,0 +1,326 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, FileDown, LoaderCircle, Printer, Search, Users } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import './report-cover.css';
+
+type ClassRow = { id: number; nama: string; tingkat: number };
+type StudentRow = {
+  id: number;
+  nama: string | null;
+  nis: string | null;
+  nisn: string | null;
+  kelas_id: number | null;
+  status: string;
+  tempat_lahir: string | null;
+  tanggal_lahir: string | null;
+  jenis_kelamin: string | null;
+  agama: string | null;
+  alamat: string | null;
+  no_hp: string | null;
+  nama_ayah: string | null;
+  nama_ibu: string | null;
+  pekerjaan_ayah: string | null;
+  pekerjaan_ibu: string | null;
+  nama_wali: string | null;
+  no_hp_wali: string | null;
+  asal_sekolah: string | null;
+  tahun_masuk: number | null;
+  anak_ke: number | null;
+  status_dalam_keluarga: string | null;
+  alamat_orang_tua: string | null;
+  pekerjaan_wali: string | null;
+  alamat_wali: string | null;
+  tanggal_diterima: string | null;
+  kelas: { nama: string; tingkat: number } | null;
+};
+type SchoolRow = {
+  nama_sekolah: string | null;
+  npsn: string | null;
+  alamat: string | null;
+  kecamatan: string | null;
+  kabupaten: string | null;
+  provinsi: string | null;
+  telepon: string | null;
+  email: string | null;
+  website: string | null;
+  kepala_sekolah: string | null;
+  nip_kepala_sekolah: string | null;
+};
+
+const TUT_WURI_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png/500px-Logo-Tut-Wuri-Handayani-PNG-Warna.png';
+const KEMENAG_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_the_Ministry_of_Religious_Affairs_of_the_Republic_of_Indonesia.svg/330px-Seal_of_the_Ministry_of_Religious_Affairs_of_the_Republic_of_Indonesia.svg.png';
+const NSS = '202190109003';
+
+function text(value: string | number | null | undefined) {
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+function dateId(value: string | null) {
+  if (!value) return '';
+  const date = new Date(value + 'T00:00:00');
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+function websiteLabel(value: string | null | undefined) {
+  return text(value).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+}
+function studentBirth(student: StudentRow) {
+  const place = text(student.tempat_lahir);
+  const date = dateId(student.tanggal_lahir);
+  return [place, date].filter(Boolean).join(', ');
+}
+function schoolAddress(school: SchoolRow | null) {
+  return [text(school?.alamat), school?.kecamatan ? 'Kec. ' + school.kecamatan : '', school?.kabupaten, school?.provinsi]
+    .filter(Boolean).join(', ');
+}
+
+function CoverPages({ student, school }: { student: StudentRow; school: SchoolRow | null }) {
+  const schoolName = text(school?.nama_sekolah) || 'SMP Islam Al-Wasi’';
+  const npsn = text(school?.npsn) || '40300223';
+  const address = schoolAddress(school) || 'Kuri Lompo Desa Nisombalia Kec. Marusu Kab. Maros Sulawesi Selatan';
+  const phone = text(school?.telepon) || '085 255 889 703';
+  const email = text(school?.email) || 'pusat_data@smpialwasi-maros.sch.id';
+  const headmaster = text(school?.kepala_sekolah) || 'Yuli Purwani';
+  const acceptedDate = dateId(student.tanggal_diterima);
+  const signPlace = text(school?.kabupaten).replace(/^Kabupaten\s+/i, '') || 'Maros';
+  const gender = student.jenis_kelamin === 'L' ? 'Laki-laki' : student.jenis_kelamin === 'P' ? 'Perempuan' : '';
+
+  return (
+    <>
+      <section className="cover-sheet cover-page-one">
+        <img className="tut-wuri-logo" src={TUT_WURI_LOGO} alt="Tut Wuri Handayani" />
+        <h1>RAPOR PESERTA DIDIK</h1>
+        <h2>SEKOLAH MENENGAH PERTAMA (SMP)</h2>
+        <div className="school-identity">
+          <h3>{schoolName.toLocaleUpperCase('id-ID')}</h3>
+          <h4>TERAKREDITASI “B”</h4>
+          <strong>NSS: {NSS} &nbsp; NPSN: {npsn}</strong>
+          <p>{address}</p>
+          <p>Telp. {phone} &nbsp; email: {email}</p>
+        </div>
+        <img className="kemenag-logo" src={KEMENAG_LOGO} alt="Lambang Kementerian Agama" />
+        <div className="student-cover-field">
+          <label>Nama Peserta Didik</label>
+          <strong>{text(student.nama)}</strong>
+        </div>
+        <div className="student-cover-field nis-field">
+          <label>NIS/NISN</label>
+          <strong>{[text(student.nis), text(student.nisn)].filter(Boolean).join(' / ')}</strong>
+        </div>
+        <div className="ministry-title">
+          <strong>KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN</strong>
+          <strong>REPUBLIK INDONESIA</strong>
+        </div>
+      </section>
+
+      <section className="cover-sheet cover-page-two">
+        <h2>RAPOR PESERTA DIDIK</h2>
+        <h3>SEKOLAH MENENGAH PERTAMA</h3>
+        <h3>(SMP)</h3>
+        <div className="school-data-list">
+          <div><b>Nama Sekolah</b><span>:</span><span>{schoolName}</span></div>
+          <div><b>NSS</b><span>:</span><span>{NSS}</span></div>
+          <div><b>NPSN</b><span>:</span><span>{npsn}</span></div>
+          <div><b>Alamat Sekolah</b><span>:</span><span>{text(school?.alamat)}</span></div>
+          <div><b></b><span></span><span>HP. {phone}</span></div>
+          <div><b>Kecamatan</b><span>:</span><span>{text(school?.kecamatan)}</span></div>
+          <div><b>Kabupaten/Kota</b><span>:</span><span>{text(school?.kabupaten)}</span></div>
+          <div><b>Provinsi</b><span>:</span><span>{text(school?.provinsi)}</span></div>
+          <div><b>Website</b><span>:</span><span>{websiteLabel(school?.website)}</span></div>
+          <div><b>E-mail</b><span>:</span><span>{email}</span></div>
+        </div>
+      </section>
+
+      <section className="cover-sheet cover-page-three">
+        <h2>PETUNJUK PENGGUNAAN</h2>
+        <ol>
+          <li>Laporan Capaian Hasil Belajar ini digunakan selama peserta didik mengikuti pembelajaran di Sekolah Menengah Pertama.</li>
+          <li>Apabila peserta didik pindah sekolah, Laporan Capaian Hasil Belajar dibawa oleh peserta didik yang bersangkutan sebagai bukti pencapaian kompetensi.</li>
+          <li>Apabila Laporan Capaian Hasil Belajar Peserta Didik hilang, dapat diganti dengan Laporan Capaian Hasil Belajar pengganti dan diisi dengan nilai dan deskripsi yang dikutip dari Buku Induk Sekolah asal peserta didik dan disahkan oleh Kepala Sekolah yang bersangkutan.</li>
+          <li>Laporan Capaian Hasil Belajar peserta didik ini harus dilengkapi dengan pas foto terbaru ukuran 3 x 4 cm dan pengisiannya dilakukan oleh wali kelas.</li>
+        </ol>
+        <div className="grade-notes">
+          <strong>Keterangan Predikat:</strong>
+          <p>A : Sangat Baik <span>= 92 – 100</span></p>
+          <p>B : Baik <span>= 83 – 91</span></p>
+          <p>C : Cukup <span>= 74 – 82</span></p>
+          <p>D : Kurang <span>= di bawah 74</span></p>
+        </div>
+      </section>
+
+      <section className="cover-sheet cover-page-four">
+        <h2>KETERANGAN TENTANG DIRI PESERTA DIDIK</h2>
+        <div className="biodata-list">
+          <div><b>1. Nama Peserta Didik (lengkap)</b><span>:</span><span>{text(student.nama)}</span></div>
+          <div><b>2. Nomor Induk Siswa/NISN</b><span>:</span><span>{[text(student.nis), text(student.nisn)].filter(Boolean).join(' / ')}</span></div>
+          <div><b>3. Tempat dan Tanggal Lahir</b><span>:</span><span>{studentBirth(student)}</span></div>
+          <div><b>4. Jenis Kelamin</b><span>:</span><span>{gender}</span></div>
+          <div><b>5. Agama</b><span>:</span><span>{text(student.agama)}</span></div>
+          <div><b>6. Status dalam Keluarga</b><span>:</span><span>{text(student.status_dalam_keluarga)}</span></div>
+          <div><b>7. Anak ke</b><span>:</span><span>{text(student.anak_ke)}</span></div>
+          <div><b>8. Alamat Peserta Didik</b><span>:</span><span>{text(student.alamat)}</span></div>
+          <div><b>9. Nomor Telepon Rumah</b><span>:</span><span>{text(student.no_hp)}</span></div>
+          <div><b>10. Sekolah/Madrasah Asal</b><span>:</span><span>{text(student.asal_sekolah)}</span></div>
+          <div className="biodata-subhead"><b>11. Diterima di Sekolah ini</b></div>
+          <div className="biodata-indent"><b>Di Kelas</b><span>:</span><span>{text(student.kelas?.nama)}</span></div>
+          <div className="biodata-indent"><b>Pada Tanggal</b><span>:</span><span>{acceptedDate}</span></div>
+          <div className="biodata-subhead"><b>12. Nama Orang Tua</b></div>
+          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{text(student.nama_ayah)}</span></div>
+          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{text(student.nama_ibu)}</span></div>
+          <div><b>13. Alamat Orang Tua</b><span>:</span><span>{text(student.alamat_orang_tua)}</span></div>
+          <div><b>14. Nomor Telepon Rumah/HP</b><span>:</span><span>{text(student.no_hp)}</span></div>
+          <div className="biodata-subhead"><b>15. Pekerjaan Orang Tua</b></div>
+          <div className="biodata-indent"><b>a. Ayah</b><span>:</span><span>{text(student.pekerjaan_ayah)}</span></div>
+          <div className="biodata-indent"><b>b. Ibu</b><span>:</span><span>{text(student.pekerjaan_ibu)}</span></div>
+          <div><b>16. Nama Wali Peserta Didik</b><span>:</span><span>{text(student.nama_wali)}</span></div>
+          <div><b>17. Alamat Wali Peserta Didik</b><span>:</span><span>{text(student.alamat_wali)}</span></div>
+          <div><b>18. Pekerjaan Wali Peserta Didik</b><span>:</span><span>{text(student.pekerjaan_wali)}</span></div>
+        </div>
+        <div className="signature-block">
+          <p>{signPlace}{acceptedDate ? ', ' + acceptedDate : ''}</p>
+          <p>Kepala Sekolah,</p>
+          <div className="signature-space"></div>
+          <strong>{headmaster}</strong>
+          <span>NIP. {text(school?.nip_kepala_sekolah)}</span>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export default function ReportCover() {
+  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [school, setSchool] = useState<SchoolRow | null>(null);
+  const [selectedId, setSelectedId] = useState('');
+  const [classFilter, setClassFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [printBatch, setPrintBatch] = useState<StudentRow[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      setLoading(true);
+      setError('');
+      const [studentResult, classResult, schoolResult] = await Promise.all([
+        supabase.from('siswa')
+          .select('id,nama,nis,nisn,kelas_id,status,tempat_lahir,tanggal_lahir,jenis_kelamin,agama,alamat,no_hp,nama_ayah,nama_ibu,pekerjaan_ayah,pekerjaan_ibu,nama_wali,no_hp_wali,asal_sekolah,tahun_masuk,anak_ke,status_dalam_keluarga,alamat_orang_tua,pekerjaan_wali,alamat_wali,tanggal_diterima,kelas(nama,tingkat)')
+          .eq('status', 'disetujui')
+          .order('nama')
+          .limit(1000),
+        supabase.from('kelas').select('id,nama,tingkat').order('tingkat'),
+        supabase.from('pengaturan_sekolah')
+          .select('nama_sekolah,npsn,alamat,kecamatan,kabupaten,provinsi,telepon,email,website,kepala_sekolah,nip_kepala_sekolah')
+          .limit(1)
+          .maybeSingle()
+      ]);
+      if (!alive) return;
+      const failure = studentResult.error || classResult.error || schoolResult.error;
+      if (failure) {
+        setError(failure.message || 'Data sampul rapor gagal dimuat.');
+      } else {
+        const rows = (studentResult.data || []) as unknown as StudentRow[];
+        setStudents(rows);
+        setClasses((classResult.data || []) as ClassRow[]);
+        setSchool((schoolResult.data || null) as SchoolRow | null);
+        setSelectedId(current => current || (rows[0] ? String(rows[0].id) : ''));
+      }
+      setLoading(false);
+    }
+    void load();
+    return () => { alive = false; };
+  }, []);
+
+  const filteredStudents = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase('id-ID');
+    return students.filter(student => {
+      const classMatch = classFilter === 'all' || String(student.kelas_id ?? '') === classFilter;
+      const searchMatch = !needle || [student.nama, student.nis, student.nisn].some(value => text(value).toLocaleLowerCase('id-ID').includes(needle));
+      return classMatch && searchMatch;
+    });
+  }, [students, classFilter, search]);
+
+  const selectedStudent = filteredStudents.find(student => String(student.id) === selectedId) || filteredStudents[0] || null;
+
+  useEffect(() => {
+    if (selectedStudent && String(selectedStudent.id) !== selectedId) setSelectedId(String(selectedStudent.id));
+  }, [selectedStudent, selectedId]);
+
+  useEffect(() => {
+    if (!printBatch) return;
+    const afterPrint = () => setPrintBatch(null);
+    window.addEventListener('afterprint', afterPrint);
+    const timer = window.setTimeout(() => window.print(), 350);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('afterprint', afterPrint);
+    };
+  }, [printBatch]);
+
+  const classStudents = classFilter === 'all' ? [] : students.filter(student => String(student.kelas_id ?? '') === classFilter);
+
+  return (
+    <>
+      <div className="cover-app">
+        <div className="cover-toolbar">
+          <div>
+            <p className="eyebrow">DOKUMEN PESERTA DIDIK</p>
+            <h2>Sampul Rapor</h2>
+            <p className="cover-subtitle">Pratinjau dan cetak empat halaman sampul rapor berdasarkan data siswa SIMPATIK.</p>
+          </div>
+          <div className="cover-count"><Users size={17}/><strong>{students.length}</strong><span>siswa aktif</span></div>
+        </div>
+
+        {error && <div className="cover-error"><AlertCircle size={17}/>{error}</div>}
+
+        <div className="cover-workspace">
+          <aside className="student-picker">
+            <div className="picker-controls">
+              <label className="cover-search"><Search size={16}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Cari nama, NIS, atau NISN"/></label>
+              <select value={classFilter} onChange={event => setClassFilter(event.target.value)} aria-label="Filter kelas">
+                <option value="all">Semua kelas</option>
+                {classes.map(row => <option key={row.id} value={String(row.id)}>{row.nama}</option>)}
+              </select>
+            </div>
+            <div className="student-list-heading"><strong>Daftar Peserta Didik</strong><span>{filteredStudents.length}</span></div>
+            {loading ? <div className="cover-loading"><LoaderCircle className="spin"/>Memuat data siswa…</div> : (
+              <div className="student-list">
+                {filteredStudents.map(student => (
+                  <button key={student.id} className={'student-option ' + (selectedStudent?.id === student.id ? 'active' : '')} onClick={() => setSelectedId(String(student.id))}>
+                    <span className="student-initial">{text(student.nama).slice(0, 1) || '?'}</span>
+                    <span className="student-option-meta"><strong>{text(student.nama) || 'Nama belum diisi'}</strong><small>{text(student.nis) || 'NIS kosong'} · {text(student.kelas?.nama) || 'Belum ada kelas'}</small></span>
+                  </button>
+                ))}
+                {!filteredStudents.length && <div className="cover-empty">Tidak ada siswa yang cocok dengan pencarian.</div>}
+              </div>
+            )}
+            <div className="cover-print-actions">
+              <button className="cover-primary" disabled={!selectedStudent || loading} onClick={() => selectedStudent && setPrintBatch([selectedStudent])}><Printer size={16}/> Cetak Siswa</button>
+              <button className="cover-secondary" disabled={!classStudents.length || loading} onClick={() => setPrintBatch(classStudents)}><FileDown size={16}/> Cetak Kelas</button>
+              <button className="cover-secondary" disabled={!students.length || loading} onClick={() => setPrintBatch(students)}><Users size={16}/> Cetak Semua ({students.length})</button>
+            </div>
+            <p className="cover-note">Setiap siswa menghasilkan 4 halaman. Pada dialog cetak, pilih “Simpan sebagai PDF” untuk mengunduh berkas PDF.</p>
+          </aside>
+
+          <section className="cover-preview">
+            {selectedStudent ? (
+              <>
+                <div className="preview-heading"><div><strong>Pratinjau Sampul</strong><span>{text(selectedStudent.nama)} · {text(selectedStudent.kelas?.nama)}</span></div><span>4 halaman · Letter</span></div>
+                <div className="preview-pages"><CoverPages student={selectedStudent} school={school}/></div>
+              </>
+            ) : (
+              <div className="cover-empty large">{loading ? 'Memuat data…' : 'Pilih siswa untuk melihat sampul rapor.'}</div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {printBatch && (
+        <div className="print-root" aria-hidden="true">
+          {printBatch.map(student => <div className="print-student" key={student.id}><CoverPages student={student} school={school}/></div>)}
+        </div>
+      )}
+    </>
+  );
+}
