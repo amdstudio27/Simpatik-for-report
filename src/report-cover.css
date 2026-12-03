@@ -6,19 +6,19 @@
 .cover-school-logo{width:23%;height:auto;margin:1% auto 2.2%;position:relative;z-index:1}
 .watermark-logo{position:absolute!important;z-index:0!important;width:68%;height:68%;object-fit:contain;left:16%;top:18%;opacity:.11;pointer-events:none}
 .cover-page-four .watermark-logo{width:62%;height:62%;left:19%;top:19%;opacity:.10}
-.biodata-list{gap:.75%;line-height:1.38}
+.biodata-list{gap:1.05%;line-height:1.48}
 .biodata-list>div:not(.biodata-subhead){display:grid;grid-template-columns:40% 3% minmax(0,1fr);gap:.7%;align-items:start}
 .biodata-list b{font-weight:400}
 .biodata-list .student-name-value{font-weight:700}
 .biodata-list .biodata-indent{padding-left:0}
-.biodata-list .biodata-subhead{display:block;margin-top:.4%;font-weight:400}
+.biodata-list .biodata-subhead{display:block;margin-top:.8%;font-weight:400}
 .biodata-list .biodata-subhead b{font-weight:400}
 .biodata-list>div>span:nth-child(2){text-align:center}
 @media print{
  .cover-school-logo{width:1.52in!important}
  .watermark-logo{width:5.1in!important;height:5.1in!important;left:1.7in!important;top:2.6in!important;opacity:.11!important}
  .cover-page-four .watermark-logo{width:4.8in!important;height:4.8in!important;left:1.85in!important;top:2.3in!important;opacity:.10!important}
- .biodata-list{gap:.55%!important;line-height:1.3!important}
+ .biodata-list{gap:1.05%!important;line-height:1.45!important}
  .biodata-list>div:not(.biodata-subhead){grid-template-columns:3.05in .22in minmax(0,1fr)!important;gap:.06in!important}
  .biodata-list b{font-weight:400!important}
  .biodata-list .student-name-value{font-weight:700!important}
