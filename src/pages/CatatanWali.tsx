@@ -23,6 +23,7 @@ function buildCatatan(nama: string, nomor: number[]) {
 }
 
 type Student = { id: number; nama: string };
+type Count = 'sakit' | 'izin' | 'alpa';
 type Draft = { sakit: string; izin: string; alpa: string; nomor: number[] };
 const blank: Draft = { sakit: '0', izin: '0', alpa: '0', nomor: [] };
 
@@ -66,12 +67,12 @@ export default function CatatanWali({ refs }: { refs: Refs }) {
     return q ? students.filter(s => s.nama.toLowerCase().includes(q)) : students;
   }, [students, query]);
 
-  const get = (id: number) => drafts[id] ?? blank;
-  const patch = (id: number, p: Partial<Draft>) => setDrafts(prev => ({ ...prev, [id]: { ...(prev[id] ?? blank), ...p } }));
-  const toggleNo = (id: number, n: number) => {
-    const cur = get(id).nomor;
-    patch(id, { nomor: cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n] });
-  };
+  const get = (id: number): Draft => drafts[id] ?? blank;
+  const update = (id: number, fn: (d: Draft) => Draft) => setDrafts(prev => ({ ...prev, [id]: fn(prev[id] ?? blank) }));
+  const setCount = (id: number, key: Count, value: string) => update(id, d => ({ ...d, [key]: value }));
+  const toggleNo = (id: number, n: number) => update(id, d => ({
+    ...d, nomor: d.nomor.includes(n) ? d.nomor.filter(x => x !== n) : [...d.nomor, n],
+  }));
   const toggleOpen = (id: number) => setOpen(prev => { const s = new Set(prev); if (s.has(id)) s.delete(id); else s.add(id); return s; });
 
   async function save(s: Student) {
@@ -92,6 +93,8 @@ export default function CatatanWali({ refs }: { refs: Refs }) {
       setNotice({ kind: 'err', text: errText(e, 'Catatan gagal disimpan.') });
     } finally { setSavingId(null); }
   }
+
+  const counts: [Count, string][] = [['sakit', 'Sakit'], ['izin', 'Izin'], ['alpa', 'Tanpa Ket.']];
 
   return (
     <div className="stack">
@@ -117,9 +120,9 @@ export default function CatatanWali({ refs }: { refs: Refs }) {
               {saved.has(s.id) && <span className="badge">TERISI</span>}
             </div>
             <div className="trio">
-              {([['sakit', 'Sakit'], ['izin', 'Izin'], ['alpa', 'Tanpa Ket.']] as const).map(([k, label]) => (
+              {counts.map(([k, label]) => (
                 <label key={k}><span>{label}</span>
-                  <input type="number" min={0} inputMode="numeric" value={d[k]} onChange={e => patch(s.id, { [k]: e.target.value })} /></label>
+                  <input type="number" min={0} inputMode="numeric" value={d[k]} onChange={e => setCount(s.id, k, e.target.value)} /></label>
               ))}
             </div>
             <p className="sub">Klik nomor catatan (1–6)</p>
