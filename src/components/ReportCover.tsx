@@ -129,29 +129,29 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <colgroup><col className="biodata-col-label"/><col className="biodata-col-colon"/><col className="biodata-col-value"/></colgroup>
           <tbody>
             <tr><td>1. Nama Peserta Didik (lengkap)</td><td className="biodata-colon">:</td><td className="student-name-value">{display(student.nama)}</td></tr>
-            <tr><td>2. Nomor Induk Siswa/NISN</td><td className="biodata-colon">:</td><td className="">{[value(student.nis), value(student.nisn)].filter(Boolean).join(' / ')}</td></tr>
-            <tr><td>3. Tempat dan Tanggal Lahir</td><td className="biodata-colon">:</td><td className="">{display(birth)}</td></tr>
-            <tr><td>4. Jenis Kelamin</td><td className="biodata-colon">:</td><td className="">{display(gender)}</td></tr>
-            <tr><td>5. Agama</td><td className="biodata-colon">:</td><td className="">{display(student.agama)}</td></tr>
-            <tr><td>6. Status dalam Keluarga</td><td className="biodata-colon">:</td><td className="">{display(student.status_dalam_keluarga)}</td></tr>
-            <tr><td>7. Anak ke</td><td className="biodata-colon">:</td><td className="">{display(student.anak_ke)}</td></tr>
-            <tr><td>8. Alamat Peserta Didik</td><td className="biodata-colon">:</td><td className="">{display(student.alamat)}</td></tr>
-            <tr><td>9. Nomor Telepon Rumah</td><td className="biodata-colon">:</td><td className="">{display(studentPhone)}</td></tr>
-            <tr><td>10. Sekolah/Madrasah Asal</td><td className="biodata-colon">:</td><td className="">{display(student.asal_sekolah)}</td></tr>
+            <tr><td>2. Nomor Induk Siswa/NISN</td><td className="biodata-colon">:</td><td>{[value(student.nis), value(student.nisn)].filter(Boolean).join(' / ')}</td></tr>
+            <tr><td>3. Tempat dan Tanggal Lahir</td><td className="biodata-colon">:</td><td>{display(birth)}</td></tr>
+            <tr><td>4. Jenis Kelamin</td><td className="biodata-colon">:</td><td>{display(gender)}</td></tr>
+            <tr><td>5. Agama</td><td className="biodata-colon">:</td><td>{display(student.agama)}</td></tr>
+            <tr><td>6. Status dalam Keluarga</td><td className="biodata-colon">:</td><td>{display(student.status_dalam_keluarga)}</td></tr>
+            <tr><td>7. Anak ke</td><td className="biodata-colon">:</td><td>{display(student.anak_ke)}</td></tr>
+            <tr><td>8. Alamat Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.alamat)}</td></tr>
+            <tr><td>9. Nomor Telepon Rumah</td><td className="biodata-colon">:</td><td>{display(studentPhone)}</td></tr>
+            <tr><td>10. Sekolah/Madrasah Asal</td><td className="biodata-colon">:</td><td>{display(student.asal_sekolah)}</td></tr>
             <tr className="biodata-parent"><td>11. Diterima di Sekolah ini</td><td></td><td></td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">Di Kelas</td><td className="biodata-colon">:</td><td>{display(student.kelas?.nama)}</td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">Pada Tanggal</td><td className="biodata-colon">:</td><td>{display(acceptedDate)}</td></tr>
             <tr className="biodata-parent"><td>12. Nama Orang Tua</td><td></td><td></td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">a. Ayah</td><td className="biodata-colon">:</td><td>{display(student.nama_ayah)}</td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">b. Ibu</td><td className="biodata-colon">:</td><td>{display(student.nama_ibu)}</td></tr>
-            <tr><td>13. Alamat Orang Tua</td><td className="biodata-colon">:</td><td className="">{display(student.alamat_orang_tua)}</td></tr>
-            <tr><td>14. Nomor Telepon Rumah/HP</td><td className="biodata-colon">:</td><td className="">{display(parentPhone)}</td></tr>
+            <tr><td>13. Alamat Orang Tua</td><td className="biodata-colon">:</td><td>{display(student.alamat_orang_tua)}</td></tr>
+            <tr><td>14. Nomor Telepon Rumah/HP</td><td className="biodata-colon">:</td><td>{display(parentPhone)}</td></tr>
             <tr className="biodata-parent"><td>15. Pekerjaan Orang Tua</td><td></td><td></td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">a. Ayah</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_ayah)}</td></tr>
             <tr className="biodata-child"><td className="biodata-child-label">b. Ibu</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_ibu)}</td></tr>
-            <tr><td>16. Nama Wali Peserta Didik</td><td className="biodata-colon">:</td><td className="">{display(student.nama_wali)}</td></tr>
-            <tr><td>17. Alamat Wali Peserta Didik</td><td className="biodata-colon">:</td><td className="">{display(student.alamat_wali)}</td></tr>
-            <tr><td>18. Pekerjaan Wali Peserta Didik</td><td className="biodata-colon">:</td><td className="">{display(student.pekerjaan_wali)}</td></tr>
+            <tr><td>16. Nama Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.nama_wali)}</td></tr>
+            <tr><td>17. Alamat Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.alamat_wali)}</td></tr>
+            <tr><td>18. Pekerjaan Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_wali)}</td></tr>
           </tbody>
         </table>
         <div className="signature-block">
