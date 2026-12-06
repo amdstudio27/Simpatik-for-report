@@ -110,3 +110,38 @@
     padding-left:0!important;
   }
 }
+
+/* Biodata page: fixed three-column alignment for all 18 points */
+.biodata-table{
+  width:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  border:0;
+  font:inherit;
+  line-height:1.58;
+}
+.biodata-table,
+.biodata-table tr,
+.biodata-table td{border:0!important}
+.biodata-table .biodata-col-label{width:40%}
+.biodata-table .biodata-col-colon{width:3%}
+.biodata-table .biodata-col-value{width:57%}
+.biodata-table td{
+  padding:0 0 .55em;
+  vertical-align:top;
+  font:inherit;
+  overflow-wrap:anywhere;
+}
+.biodata-table .biodata-colon{text-align:center}
+.biodata-table .biodata-child-label{padding-left:15px}
+.biodata-table .biodata-parent td{padding-top:.12em}
+.biodata-table .student-name-value{font-weight:700}
+@media print{
+  .biodata-table{width:100%!important;table-layout:fixed!important}
+  .biodata-table .biodata-col-label{width:40%!important}
+  .biodata-table .biodata-col-colon{width:3%!important}
+  .biodata-table .biodata-col-value{width:57%!important}
+  .biodata-table{line-height:1.55!important}
+  .biodata-table td{padding-bottom:.45em!important}
+  .biodata-table .biodata-child-label{padding-left:15px!important}
+}
