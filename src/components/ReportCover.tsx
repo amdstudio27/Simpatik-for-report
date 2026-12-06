@@ -259,10 +259,17 @@ export default function ReportCover() {
 
   useEffect(() => {
     if (!printBatch) return;
+    const previousTitle = document.title;
+    const studentName = printBatch.length === 1 ? value(printBatch[0].nama) : '';
+    document.title = studentName ? 'Sampul Rapor ' + studentName : 'Sampul Rapor';
     const afterPrint = () => setPrintBatch(null);
     window.addEventListener('afterprint', afterPrint);
     const timer = window.setTimeout(() => window.print(), 400);
-    return () => { window.clearTimeout(timer); window.removeEventListener('afterprint', afterPrint); };
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('afterprint', afterPrint);
+      document.title = previousTitle;
+    };
   }, [printBatch]);
 
   const classStudents = classFilter === 'all' ? [] : students.filter(student => String(student.kelas_id ?? '') === classFilter);
