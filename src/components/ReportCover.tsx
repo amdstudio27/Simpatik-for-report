@@ -368,7 +368,8 @@ export default function ReportCover() {
           </div>
         </section>
       </div>}
-\n      {expandedPreview && selectedStudent && <div className="cover-preview-overlay" role="dialog" aria-modal="true" aria-label="Halaman pratinjau sampul rapor">
+
+      {expandedPreview && selectedStudent && <div className="cover-preview-overlay" role="dialog" aria-modal="true" aria-label="Halaman pratinjau sampul rapor">
         <div className="cover-preview-dialog">
           <header className="cover-preview-dialog-head"><div><strong>Pratinjau Sampul Rapor</strong><span>{value(selectedStudent.nama)} · {value(selectedStudent.kelas?.nama)} · 4 halaman</span></div><button className="preview-close" onClick={() => setExpandedPreview(false)} aria-label="Tutup pratinjau"><X size={20}/></button></header>
           <div className="cover-preview-dialog-pages"><CoverPages student={selectedStudent} school={school}/></div>
