@@ -71,3 +71,42 @@
  .student-detail-preview-actions .cover-primary{width:100%}
  .student-detail-preview .cover-preview-dialog-pages{padding:8px}
 }
+
+
+/* Final print and preview alignment */
+.cover-page-one .cover-school-logo{width:29%}
+.biodata-list .biodata-indent{
+  margin-left:.28in;
+  width:calc(100% - .28in);
+  box-sizing:border-box;
+}
+@media screen{
+  .preview-pages,
+  .cover-preview-dialog-pages{
+    justify-items:center;
+  }
+  .preview-pages>.cover-sheet,
+  .cover-preview-dialog-pages>.cover-sheet{
+    width:8.5in;
+    max-width:100%;
+    height:auto;
+    aspect-ratio:8.5/11;
+    box-sizing:border-box;
+    font-size:clamp(7px,1vw,11px);
+    flex:none;
+  }
+  .preview-pages>.cover-sheet:nth-of-type(2),
+  .preview-pages>.cover-sheet:nth-of-type(3),
+  .cover-preview-dialog-pages>.cover-sheet:nth-of-type(2),
+  .cover-preview-dialog-pages>.cover-sheet:nth-of-type(3){
+    display:none!important;
+  }
+}
+@media print{
+  .cover-page-one .cover-school-logo{width:1.9in!important}
+  .biodata-list .biodata-indent{
+    margin-left:.28in!important;
+    width:calc(100% - .28in)!important;
+    padding-left:0!important;
+  }
+}

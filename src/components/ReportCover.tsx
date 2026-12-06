@@ -268,7 +268,7 @@ export default function ReportCover() {
     <>
       <div className="cover-app">
         <div className="cover-toolbar">
-          <div><p className="eyebrow">DOKUMEN PESERTA DIDIK</p><h2>Sampul Rapor</h2><p className="cover-subtitle">Pratinjau dan cetak empat halaman sampul rapor berdasarkan data siswa SIMPATIK.</p></div>
+          <div><p className="eyebrow">DOKUMEN PESERTA DIDIK</p><h2>Sampul Rapor</h2><p className="cover-subtitle">Pratinjau halaman 1 dan 4 · Cetak lengkap 4 halaman sampul rapor.</p></div>
           <div className="cover-count"><Users size={17}/><strong>{students.length}</strong><span>siswa aktif</span></div>
         </div>
         {error && <div className="cover-error"><AlertCircle size={17}/>{error}</div>}
@@ -300,7 +300,7 @@ export default function ReportCover() {
           </aside>
           <section className="cover-preview">
             {selectedStudent ? <>
-              <div className="preview-heading"><div><strong>Pratinjau Sampul</strong><span>{value(selectedStudent.nama)} · {value(selectedStudent.kelas?.nama)}</span></div><button className="preview-expand" onClick={() => setExpandedPreview(true)}><Maximize2 size={14}/> Buka halaman pratinjau</button></div>
+              <div className="preview-heading"><div><strong>Pratinjau Sampul</strong><span>{value(selectedStudent.nama)} · {value(selectedStudent.kelas?.nama)} · Menampilkan halaman 1 dan 4</span></div><button className="preview-expand" onClick={() => setExpandedPreview(true)}><Maximize2 size={14}/> Buka halaman pratinjau</button></div>
               <div className="preview-pages"><CoverPages student={selectedStudent} school={school}/></div>
             </> : <div className="cover-empty large">{loading ? 'Memuat data…' : 'Pilih siswa untuk melihat sampul rapor.'}</div>}
           </section>
@@ -362,7 +362,7 @@ export default function ReportCover() {
               </div>
             </>}
             {!detailLoading && detailTab === 'preview' && <div className="student-detail-preview">
-              <div className="student-detail-preview-actions"><div><strong>Pratinjau Sampul Rapor</strong><span>4 halaman · Letter portrait</span></div><button className="cover-primary" onClick={() => { setDetailOpen(false); setPrintBatch([selectedStudent]); }}><Printer size={15}/> Cetak siswa ini</button></div>
+              <div className="student-detail-preview-actions"><div><strong>Pratinjau Sampul Rapor</strong><span>Halaman 1 dan 4 · Letter portrait</span></div><button className="cover-primary" onClick={() => { setDetailOpen(false); setPrintBatch([selectedStudent]); }}><Printer size={15}/> Cetak siswa ini</button></div>
               <div className="cover-preview-dialog-pages"><CoverPages student={selectedStudent} school={school}/></div>
             </div>}
           </div>
@@ -371,7 +371,7 @@ export default function ReportCover() {
 
       {expandedPreview && selectedStudent && <div className="cover-preview-overlay" role="dialog" aria-modal="true" aria-label="Halaman pratinjau sampul rapor">
         <div className="cover-preview-dialog">
-          <header className="cover-preview-dialog-head"><div><strong>Pratinjau Sampul Rapor</strong><span>{value(selectedStudent.nama)} · {value(selectedStudent.kelas?.nama)} · 4 halaman</span></div><button className="preview-close" onClick={() => setExpandedPreview(false)} aria-label="Tutup pratinjau"><X size={20}/></button></header>
+          <header className="cover-preview-dialog-head"><div><strong>Pratinjau Sampul Rapor</strong><span>{value(selectedStudent.nama)} · {value(selectedStudent.kelas?.nama)} · Pratinjau halaman 1 dan 4</span></div><button className="preview-close" onClick={() => setExpandedPreview(false)} aria-label="Tutup pratinjau"><X size={20}/></button></header>
           <div className="cover-preview-dialog-pages"><CoverPages student={selectedStudent} school={school}/></div>
           <footer className="cover-preview-dialog-foot"><span>Periksa seluruh halaman sebelum mencetak.</span><button className="cover-primary" onClick={() => { setExpandedPreview(false); setPrintBatch([selectedStudent]); }}><Printer size={15}/> Cetak siswa ini</button></footer>
         </div>
