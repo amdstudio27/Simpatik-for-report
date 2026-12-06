@@ -356,7 +356,7 @@ export default function ReportCover() {
                   { label: '16. Nama Wali Peserta Didik', value: display(selectedStudent.nama_wali) },
                   { label: '17. Alamat Wali Peserta Didik', value: display(selectedStudent.alamat_wali) },
                   { label: '18. Pekerjaan Wali Peserta Didik', value: display(selectedStudent.pekerjaan_wali) },
-                ].map((item, index) => item.section
+                ].map((item: { label: string; value?: string; section?: boolean; indent?: boolean }, index) => item.section
                   ? <div className="student-biodata-row section" key={index}><strong>{item.label}</strong></div>
                   : <div className={'student-biodata-row' + (item.indent ? ' indent' : '')} key={index}><strong>{item.label}</strong><span>:</span><span>{item.value}</span></div>)}
               </div>
