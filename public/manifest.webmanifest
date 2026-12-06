@@ -1,0 +1,31 @@
+{
+  "id": "/Simpatik-for-report/",
+  "name": "SIMPATIK for Report",
+  "short_name": "SIMPATIK Report",
+  "description": "Portal pengelolaan dan pencetakan rapor SMP Islam Al-Wasi’",
+  "lang": "id",
+  "start_url": "/Simpatik-for-report/",
+  "scope": "/Simpatik-for-report/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "theme_color": "#075b4d",
+  "background_color": "#f5faf8",
+  "icons": [
+    {
+      "src": "/Simpatik-for-report/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/Simpatik-for-report/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
