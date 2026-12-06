@@ -118,7 +118,7 @@
   border-collapse:collapse;
   border:0;
   font:inherit;
-  line-height:inherit;
+  line-height:1.58;
 }
 .biodata-table,
 .biodata-table tr,
@@ -141,6 +141,7 @@
   .biodata-table .biodata-col-label{width:40%!important}
   .biodata-table .biodata-col-colon{width:3%!important}
   .biodata-table .biodata-col-value{width:57%!important}
+  .biodata-table{line-height:1.55!important}
   .biodata-table td{padding-bottom:.45em!important}
   .biodata-table .biodata-child-label{padding-left:15px!important}
 }
