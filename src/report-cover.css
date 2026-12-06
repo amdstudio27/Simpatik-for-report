@@ -23,3 +23,51 @@
  .biodata-list b{font-weight:400!important}
  .biodata-list .student-name-value{font-weight:700!important}
 }
+
+/* Student detail: WhatsApp-like header and two top tabs */
+.student-detail-overlay{position:fixed;inset:0;z-index:1100;background:#10231dcc;display:flex;align-items:center;justify-content:center;padding:22px}
+.student-detail-dialog{width:min(900px,100%);height:min(92vh,960px);background:#f7faf8;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 22px 70px #0004}
+.student-detail-header{height:68px;flex:none;background:#075b4d;color:#fff;display:flex;align-items:center;gap:13px;padding:0 17px}
+.student-detail-back,.student-detail-refresh{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:#ffffff18;color:#fff;display:grid;place-items:center}
+.student-detail-refresh:disabled{opacity:.65}
+.student-detail-heading{min-width:0;flex:1}
+.student-detail-heading strong,.student-detail-heading span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-detail-heading strong{font-size:15px;font-weight:750}
+.student-detail-heading span{font-size:11px;color:#d0e6df;margin-top:4px}
+.student-detail-tabs{height:54px;flex:none;background:#fff;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e5eee8}
+.student-detail-tabs button{position:relative;border:0;background:#fff;color:#71857b;font-size:12px;font-weight:700}
+.student-detail-tabs button.active{color:#08745f}
+.student-detail-tabs button.active:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#0b8c79}
+.student-detail-body{min-height:0;flex:1;overflow:auto;padding:22px}
+.student-biodata-title{display:flex;align-items:center;gap:13px;padding:4px 2px 19px;border-bottom:1px solid #e5eee8}
+.student-initial.large{width:48px;height:48px;border-radius:15px;font-size:18px}
+.student-biodata-title h2{font-size:17px;color:#24483b;margin:0 0 5px}
+.student-biodata-title p{font-size:11px;color:#7c9086;margin:0}
+.student-biodata-section-title{font-size:13px;color:#315044;margin:20px 0 11px}
+.student-biodata-list{background:#fff;border:1px solid #e4eee8;border-radius:13px;padding:12px 16px}
+.student-biodata-row{display:grid;grid-template-columns:minmax(0,40%) 15px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #f0f4f1;align-items:start;font-size:12px;line-height:1.5;color:#425c50}
+.student-biodata-row:last-child{border-bottom:0}
+.student-biodata-row strong{font-weight:600;color:#60776c}
+.student-biodata-row>span:nth-child(2){text-align:center;color:#9aaba2}
+.student-biodata-row>span:last-child{color:#263f34;overflow-wrap:anywhere}
+.student-biodata-row.section{padding:13px 0 5px;border-bottom:0;color:#0a765f;font-weight:750}
+.student-biodata-row.indent{padding-left:15px}
+.student-detail-preview{display:grid;gap:14px}
+.student-detail-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e4eee8;border-radius:12px;padding:12px 14px}
+.student-detail-preview-actions strong,.student-detail-preview-actions span{display:block}
+.student-detail-preview-actions strong{font-size:12px;color:#315044}
+.student-detail-preview-actions span{font-size:10px;color:#8a9a92;margin-top:4px}
+.student-detail-preview-actions .cover-primary{padding:0 13px;white-space:nowrap}
+.student-detail-preview .cover-preview-dialog-pages{padding:16px;background:#edf2ef;border-radius:13px}
+@media(max-width:650px){
+ .student-detail-overlay{padding:0}
+ .student-detail-dialog{width:100%;height:100%;max-height:none;border-radius:0}
+ .student-detail-header{height:62px;padding:0 12px;gap:9px}
+ .student-detail-body{padding:14px 12px}
+ .student-biodata-list{padding:9px 11px}
+ .student-biodata-row{grid-template-columns:minmax(0,42%) 12px minmax(0,1fr);gap:5px;font-size:11px;padding:8px 0}
+ .student-biodata-row.indent{padding-left:10px}
+ .student-detail-preview-actions{align-items:flex-start;flex-direction:column}
+ .student-detail-preview-actions .cover-primary{width:100%}
+ .student-detail-preview .cover-preview-dialog-pages{padding:8px}
+}

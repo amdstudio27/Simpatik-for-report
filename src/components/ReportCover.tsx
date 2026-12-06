@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, FileDown, LoaderCircle, Maximize2, Printer, Search, Users, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowLeft, FileDown, LoaderCircle, Maximize2, Printer, RefreshCw, Search, Users, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import '../report-cover.css';
 
@@ -22,6 +22,7 @@ type SchoolRow = {
 const TUT_WURI_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png/500px-Logo-Tut-Wuri-Handayani-PNG-Warna.png';
 const NSS = '202190109003';
 const SCHOOL_LOGO = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
+const STUDENT_DETAIL_SELECT = 'id,nama,nis,nisn,kelas_id,status,tempat_lahir,tanggal_lahir,jenis_kelamin,agama,alamat,no_hp,nama_ayah,nama_ibu,pekerjaan_ayah,pekerjaan_ibu,nama_wali,no_hp_wali,asal_sekolah,tahun_masuk,anak_ke,status_dalam_keluarga,alamat_orang_tua,pekerjaan_wali,alamat_wali,tanggal_diterima,kelas(nama,tingkat)';
 
 function value(input: string | number | null | undefined) {
   return input === null || input === undefined ? '' : String(input).trim();
@@ -173,6 +174,45 @@ export default function ReportCover() {
   const [error, setError] = useState('');
   const [printBatch, setPrintBatch] = useState<StudentRow[] | null>(null);
   const [expandedPreview, setExpandedPreview] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState<'biodata' | 'preview'>('biodata');
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
+
+  const refreshStudentDetails = useCallback(async () => {
+    if (!selectedId) return;
+    setDetailLoading(true);
+    setDetailError('');
+    const { data, error: refreshError } = await supabase
+      .from('siswa')
+      .select(STUDENT_DETAIL_SELECT)
+      .eq('id', Number(selectedId))
+      .maybeSingle();
+    if (refreshError) {
+      setDetailError(refreshError.message || 'Data siswa gagal diperbarui dari Supabase.');
+    } else if (!data) {
+      setDetailError('Data siswa tidak ditemukan di Supabase.');
+    } else {
+      const latest = data as unknown as StudentRow;
+      setStudents(current => current.map(row => row.id === latest.id ? latest : row));
+    }
+    setDetailLoading(false);
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!detailOpen || !selectedId) return;
+    void refreshStudentDetails();
+    const channel = supabase
+      .channel('report-student-detail-' + selectedId)
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'siswa',
+        filter: 'id=eq.' + selectedId,
+      }, () => { void refreshStudentDetails(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [detailOpen, selectedId, refreshStudentDetails]);
 
   useEffect(() => {
     let alive = true;
@@ -244,7 +284,7 @@ export default function ReportCover() {
             <div className="student-list-heading"><strong>Daftar Peserta Didik</strong><span>{filteredStudents.length}</span></div>
             {loading ? <div className="cover-loading"><LoaderCircle className="spin"/>Memuat data siswa…</div> : (
               <div className="student-list">
-                {filteredStudents.map(student => <button key={student.id} className={'student-option ' + (selectedStudent?.id === student.id ? 'active' : '')} onClick={() => setSelectedId(String(student.id))}>
+                {filteredStudents.map(student => <button key={student.id} className={'student-option ' + (selectedStudent?.id === student.id ? 'active' : '')} onClick={() => { setSelectedId(String(student.id)); setDetailTab('biodata'); setDetailError(''); setDetailOpen(true); }}>
                   <span className="student-initial">{value(student.nama).slice(0, 1) || '?'}</span>
                   <span className="student-option-meta"><strong>{value(student.nama) || 'Nama belum diisi'}</strong><small>{value(student.nis) || 'NIS kosong'} · {value(student.kelas?.nama) || 'Belum ada kelas'}</small></span>
                 </button>)}
@@ -266,6 +306,68 @@ export default function ReportCover() {
           </section>
         </div>
       </div>
+
+      {detailOpen && selectedStudent && <div className="student-detail-overlay" role="dialog" aria-modal="true" aria-label="Detail rapor siswa">
+        <section className="student-detail-dialog">
+          <header className="student-detail-header">
+            <button className="student-detail-back" onClick={() => setDetailOpen(false)} aria-label="Kembali ke daftar siswa"><ArrowLeft size={21}/></button>
+            <div className="student-detail-heading">
+              <strong>{value(selectedStudent.nama) || 'Nama belum diisi'}</strong>
+              <span>{value(selectedStudent.nis) || 'NIS kosong'} · {value(selectedStudent.kelas?.nama) || 'Belum ada kelas'}</span>
+            </div>
+            <button className="student-detail-refresh" onClick={() => void refreshStudentDetails()} disabled={detailLoading} aria-label="Perbarui data dari Supabase"><RefreshCw size={18} className={detailLoading ? 'spin' : ''}/></button>
+          </header>
+          <nav className="student-detail-tabs" role="tablist" aria-label="Detail siswa">
+            <button role="tab" aria-selected={detailTab === 'biodata'} className={detailTab === 'biodata' ? 'active' : ''} onClick={() => setDetailTab('biodata')}>Biodata Siswa</button>
+            <button role="tab" aria-selected={detailTab === 'preview'} className={detailTab === 'preview' ? 'active' : ''} onClick={() => setDetailTab('preview')}>Pratinjau</button>
+          </nav>
+          <div className="student-detail-body">
+            {detailError && <div className="cover-error"><AlertCircle size={16}/>{detailError}</div>}
+            {detailLoading && <div className="cover-loading"><LoaderCircle className="spin"/>Mengambil data terbaru dari Supabase…</div>}
+            {!detailLoading && detailTab === 'biodata' && <>
+              <div className="student-biodata-title">
+                <span className="student-initial large">{value(selectedStudent.nama).slice(0, 1) || '?'}</span>
+                <div><h2>{value(selectedStudent.nama) || 'Nama belum diisi'}</h2><p>{value(selectedStudent.kelas?.nama) || 'Belum ada kelas'} · NIS {display(selectedStudent.nis)}</p></div>
+              </div>
+              <h3 className="student-biodata-section-title">Keterangan tentang diri peserta didik</h3>
+              <div className="student-biodata-list">
+                {[
+                  { label: '1. Nama Peserta Didik (lengkap)', value: display(selectedStudent.nama) },
+                  { label: '2. Nomor Induk Siswa/NISN', value: display([value(selectedStudent.nis), value(selectedStudent.nisn)].filter(Boolean).join(' / ')) },
+                  { label: '3. Tempat dan Tanggal Lahir', value: display([value(selectedStudent.tempat_lahir), dateId(selectedStudent.tanggal_lahir)].filter(Boolean).join(', ')) },
+                  { label: '4. Jenis Kelamin', value: display(selectedStudent.jenis_kelamin === 'L' ? 'Laki-laki' : selectedStudent.jenis_kelamin === 'P' ? 'Perempuan' : '') },
+                  { label: '5. Agama', value: display(selectedStudent.agama) },
+                  { label: '6. Status dalam Keluarga', value: display(selectedStudent.status_dalam_keluarga) },
+                  { label: '7. Anak ke', value: display(selectedStudent.anak_ke) },
+                  { label: '8. Alamat Peserta Didik', value: display(selectedStudent.alamat) },
+                  { label: '9. Nomor Telepon Rumah', value: display(selectedStudent.no_hp) },
+                  { label: '10. Sekolah/Madrasah Asal', value: display(selectedStudent.asal_sekolah) },
+                  { label: '11. Diterima di Sekolah ini', section: true },
+                  { label: 'Di Kelas', value: display(selectedStudent.kelas?.nama), indent: true },
+                  { label: 'Pada Tanggal', value: display(dateId(selectedStudent.tanggal_diterima)), indent: true },
+                  { label: '12. Nama Orang Tua', section: true },
+                  { label: 'a. Ayah', value: display(selectedStudent.nama_ayah), indent: true },
+                  { label: 'b. Ibu', value: display(selectedStudent.nama_ibu), indent: true },
+                  { label: '13. Alamat Orang Tua', value: display(selectedStudent.alamat_orang_tua) },
+                  { label: '14. Nomor Telepon Rumah/HP', value: display(selectedStudent.no_hp_wali) },
+                  { label: '15. Pekerjaan Orang Tua', section: true },
+                  { label: 'a. Ayah', value: display(selectedStudent.pekerjaan_ayah), indent: true },
+                  { label: 'b. Ibu', value: display(selectedStudent.pekerjaan_ibu), indent: true },
+                  { label: '16. Nama Wali Peserta Didik', value: display(selectedStudent.nama_wali) },
+                  { label: '17. Alamat Wali Peserta Didik', value: display(selectedStudent.alamat_wali) },
+                  { label: '18. Pekerjaan Wali Peserta Didik', value: display(selectedStudent.pekerjaan_wali) },
+                ].map((item: { label: string; value?: string; section?: boolean; indent?: boolean }, index) => item.section
+                  ? <div className="student-biodata-row section" key={index}><strong>{item.label}</strong></div>
+                  : <div className={'student-biodata-row' + (item.indent ? ' indent' : '')} key={index}><strong>{item.label}</strong><span>:</span><span>{item.value}</span></div>)}
+              </div>
+            </>}
+            {!detailLoading && detailTab === 'preview' && <div className="student-detail-preview">
+              <div className="student-detail-preview-actions"><div><strong>Pratinjau Sampul Rapor</strong><span>4 halaman · Letter portrait</span></div><button className="cover-primary" onClick={() => { setDetailOpen(false); setPrintBatch([selectedStudent]); }}><Printer size={15}/> Cetak siswa ini</button></div>
+              <div className="cover-preview-dialog-pages"><CoverPages student={selectedStudent} school={school}/></div>
+            </div>}
+          </div>
+        </section>
+      </div>}
 
       {expandedPreview && selectedStudent && <div className="cover-preview-overlay" role="dialog" aria-modal="true" aria-label="Halaman pratinjau sampul rapor">
         <div className="cover-preview-dialog">
