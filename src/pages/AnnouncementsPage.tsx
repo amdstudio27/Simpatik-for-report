@@ -27,7 +27,7 @@ export default function AnnouncementsPage() {
     const { data, error: queryError } = await publicSupabase
       .from('pengumuman')
       .select('id,judul,isi,kategori,sasaran,status,diterbitkan_pada,kedaluwarsa_pada')
-      .overlaps('sasaran', ['semua', 'report'])
+      // RLS limits this isolated public client to 'semua' and 'report'.
       .eq('status', 'terbit')
       .not('diterbitkan_pada', 'is', null)
       .lte('diterbitkan_pada', new Date().toISOString())
