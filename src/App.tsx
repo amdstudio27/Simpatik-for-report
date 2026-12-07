@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle, ArrowLeft, Bell, CircleUserRound, ClipboardList, FileImage, FileText, GraduationCap, LayoutDashboard,
+  AlertCircle, ArrowLeft, Bell, CircleUserRound, Megaphone, ClipboardList, FileImage, FileText, GraduationCap, LayoutDashboard,
   LoaderCircle, LogOut, Menu, NotebookPen, Printer, Settings, ShieldCheck, Target, Trophy, Users, X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -12,10 +12,12 @@ import Dashboard from './pages/Dashboard';
 import InputNilai from './pages/InputNilai';
 import CapaianKompetensi from './pages/CapaianKompetensi';
 import CatatanWali from './pages/CatatanWali';
+import AnnouncementsPage from './pages/AnnouncementsPage';
 
-type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Akun';
+type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Pengumuman' | 'Akun';
 const menus: { id: MenuId; icon: LucideIcon; sub: string }[] = [
   { id: 'Dashboard', icon: LayoutDashboard, sub: 'Ringkasan rapor' },
+  { id: 'Pengumuman', icon: Megaphone, sub: 'Informasi sekolah' },
   { id: 'Input Nilai', icon: ClipboardList, sub: 'Akademik' },
   { id: 'Capaian Kompetensi', icon: Target, sub: 'Akademik' },
   { id: 'Catatan Wali Kelas', icon: NotebookPen, sub: 'Keputusan & motivasi' },
@@ -121,6 +123,7 @@ export default function App() {
   else if (active === 'Capaian Kompetensi') body = <CapaianKompetensi refs={refs} />;
   else if (active === 'Catatan Wali Kelas') body = <CatatanWali refs={refs} />;
   else if (active === 'Sampul Rapor') body = <ReportCover />;
+  else if (active === 'Pengumuman') body = <AnnouncementsPage />;
   else if (active === 'Akun') body = (
     <div className="stack"><section className="card account">
       <span className="avatar-lg"><CircleUserRound size={44} /></span>
