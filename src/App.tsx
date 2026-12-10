@@ -6,6 +6,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+import { enablePushNotifications } from './lib/pushNotifications';
 import { useRefs } from './lib/refs';
 import ReportCover from './components/ReportCover';
 import Dashboard from './pages/Dashboard';
@@ -38,6 +39,19 @@ const domain = '@smpialwasi-maros.sch.id';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [notificationBusy, setNotificationBusy] = useState(false);
+  const activateNotifications = async () => {
+    if (notificationBusy) return;
+    setNotificationBusy(true);
+    try {
+      await enablePushNotifications();
+      window.alert('Notifikasi pengumuman aktif pada perangkat ini.');
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Notifikasi belum dapat diaktifkan.');
+    } finally {
+      setNotificationBusy(false);
+    }
+  };
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [authLoading, setAuthLoading] = useState(true);
@@ -159,7 +173,7 @@ export default function App() {
         <button className="round-btn soft" onClick={() => setDrawer(true)} aria-label="Buka menu"><Menu size={24} /></button>
         {active !== 'Dashboard' && <button className="round-btn soft" onClick={() => go('Dashboard')} aria-label="Kembali"><ArrowLeft size={24} /></button>}
         <div className="titles"><h1>{title}</h1><span>{subtitle}</span></div>
-        <button className="round-btn bell" aria-label="Notifikasi"><Bell size={24} /></button>
+        <button className="round-btn bell" onClick={() => void activateNotifications()} disabled={notificationBusy} aria-label="Aktifkan notifikasi" title="Aktifkan notifikasi"><Bell size={24} /></button>
       </div></header>
 
       <main className={'page' + (active === 'Sampul Rapor' ? ' wide' : '')}>{body}</main>
