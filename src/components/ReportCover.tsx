@@ -28,6 +28,19 @@ function value(input: string | number | null | undefined) {
   return input === null || input === undefined ? '' : String(input).trim();
 }
 function display(input: string | number | null | undefined) { const text = value(input); return text || '-'; }
+function studentAddress(input: string | null | undefined) {
+  const address = value(input);
+  if (!address) return '-';
+  return address
+    .replace(/,?\s*\bRT\s*\.?\s*\d{1,3}\s*\/\s*RW\s*\.?\s*\d{1,3}\b/gi, '')
+    .replace(/,?\s*\b(?:RT|RW)\s*\.?\s*\d{1,3}\b/gi, '')
+    .replace(/,?\s*\b(?:kode\s*pos|pos(?:tal)?)\s*:?\s*\d{5}\b/gi, '')
+    .replace(/,?\s*\b\d{5}\b(?=\s*(?:,|$))/g, '')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/(?:,\s*){2,}/g, ', ')
+    .replace(/^,\s*|,\s*$/g, '')
+    .trim() || '-';
+}
 function dateId(input: string | null) {
   if (!input) return '';
   const date = new Date(input + 'T00:00:00');
@@ -73,7 +86,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
         <img className="school-logo cover-school-logo" src={SCHOOL_LOGO} alt="Logo resmi SMP Islam Al-Wasi’" />
         <div className="student-cover-field">
           <label>Nama Peserta Didik</label>
-          <strong>{display(student.nama)}</strong>
+          <strong>{value(student.nama).toLocaleUpperCase('id-ID') || '-'}</strong>
         </div>
         <div className="student-cover-field nis-field">
           <label>NIS/NISN</label>
@@ -100,7 +113,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <div><b>Kabupaten/Kota</b><span>:</span><span>{value(school?.kabupaten).replace(/^Kabupaten\s+/i, '')}</span></div>
           <div><b>Provinsi</b><span>:</span><span>{display(school?.provinsi)}</span></div>
           <div><b>Website</b><span>:</span><span>{display(websiteLabel(school?.website))}</span></div>
-          <div><b>E-mail</b><span>:</span><span>{display(email)}</span></div>
+          <div><b>E-mail</b><span>:</span><span>surel@smpialwasi-maros.sch.id</span></div>
         </div>
       </section>
 
@@ -115,10 +128,10 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
         </ol>
         <div className="grade-notes">
           <strong>Keterangan Predikat:</strong>
-          <p><span>A : Sangat Baik</span><span>= 92 – 100</span></p>
-          <p><span>B : Baik</span><span>= 83 – 91</span></p>
-          <p><span>C : Cukup</span><span>= 74 – 82</span></p>
-          <p><span>D : Kurang</span><span>= di bawah 74</span></p>
+          <p><span>A : Sangat Baik</span><span>= 90 – 100</span></p>
+          <p><span>B : Baik</span><span>= 85 – 89</span></p>
+          <p><span>C : Cukup</span><span>= 80 – 84</span></p>
+          <p><span>D : Kurang</span><span>= 79 ke bawah</span></p>
         </div>
       </section>
 
@@ -140,7 +153,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
             <tr><td>5.</td><td>Agama</td><td className="biodata-colon">:</td><td>{display(student.agama)}</td></tr>
             <tr><td>6.</td><td>Status dalam Keluarga</td><td className="biodata-colon">:</td><td>{display(student.status_dalam_keluarga)}</td></tr>
             <tr><td>7.</td><td>Anak ke</td><td className="biodata-colon">:</td><td>{display(student.anak_ke)}</td></tr>
-            <tr><td>8.</td><td>Alamat Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.alamat)}</td></tr>
+            <tr><td>8.</td><td>Alamat Peserta Didik</td><td className="biodata-colon">:</td><td>{studentAddress(student.alamat)}</td></tr>
             <tr><td>9.</td><td>Nomor Telepon Rumah</td><td className="biodata-colon">:</td><td>{display(studentPhone)}</td></tr>
             <tr><td>10.</td><td>Sekolah/Madrasah Asal</td><td className="biodata-colon">:</td><td>{display(student.asal_sekolah)}</td></tr>
             <tr className="biodata-parent"><td>11.</td><td>Diterima di Sekolah ini</td><td></td><td></td></tr>
