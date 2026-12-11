@@ -49,17 +49,26 @@ function dateId(input: string | null) {
 function websiteLabel(input: string | null | undefined) {
   return value(input).replace(/^https?:\/\//i, '').replace(/\/$/, '');
 }
-function schoolAddress(school: SchoolRow | null) {
-  const address = value(school?.alamat);
-  const district = value(school?.kecamatan);
-  const hasDistrict = district && address.toLocaleLowerCase('id-ID').includes(district.toLocaleLowerCase('id-ID'));
-  return [address, !hasDistrict && district ? 'Kec. ' + district : '', value(school?.kabupaten), value(school?.provinsi)]
-    .filter(Boolean).join(', ');
+const SCHOOL_ADDRESS = 'Jl. Kuri Lompo, Nisombalia, Kec. Marusu, Kabupaten Maros';
+function schoolAddress() {
+  return SCHOOL_ADDRESS;
+}
+function normalizeMotherOccupation(input: string | null | undefined) {
+  const occupation = value(input);
+  if (!occupation) return '-';
+  const normalized = occupation.toLocaleLowerCase('id-ID')
+    .replace(/[._-]+/g, ' ')
+    .replace(/\\s+/g, ' ')
+    .trim();
+  if (/^(?:irt|ibu rumah tangga|rumah tangga|pengurus rumah tangga|mengurus rumah tangga|mengurus rumah tangga sendiri)$/.test(normalized)) {
+    return 'Ibu Rumah Tangga';
+  }
+  return occupation;
 }
 function CoverPages({ student, school }: { student: StudentRow; school: SchoolRow | null }) {
   const schoolName = value(school?.nama_sekolah) || 'SMP Islam Al-Wasi’';
   const npsn = value(school?.npsn) || '40300223';
-  const address = schoolAddress(school);
+  const address = schoolAddress();
   const phone = value(school?.telepon);
   const email = value(school?.email);
   const headmaster = value(school?.kepala_sekolah);
@@ -107,7 +116,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
           <div><b>Nama Sekolah</b><span>:</span><span>{schoolName}</span></div>
           <div><b>NSS</b><span>:</span><span>{NSS}</span></div>
           <div><b>NPSN</b><span>:</span><span>{npsn}</span></div>
-          <div><b>Alamat Sekolah</b><span>:</span><span>{display(school?.alamat)}</span></div>
+          <div><b>Alamat Sekolah</b><span>:</span><span>{SCHOOL_ADDRESS}</span></div>
           <div><b></b><span></span><span>{phone ? 'HP. ' + phone : '-'}</span></div>
           <div><b>Kecamatan</b><span>:</span><span>{display(school?.kecamatan)}</span></div>
           <div><b>Kabupaten/Kota</b><span>:</span><span>{value(school?.kabupaten).replace(/^Kabupaten\s+/i, '')}</span></div>
@@ -166,7 +175,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
             <tr><td>14.</td><td>Nomor Telepon Rumah/HP</td><td className="biodata-colon">:</td><td>{display(parentPhone)}</td></tr>
             <tr className="biodata-parent"><td>15.</td><td>Pekerjaan Orang Tua</td><td></td><td></td></tr>
             <tr className="biodata-child"><td></td><td className="biodata-child-label">a. Ayah</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_ayah)}</td></tr>
-            <tr className="biodata-child"><td></td><td className="biodata-child-label">b. Ibu</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_ibu)}</td></tr>
+            <tr className="biodata-child"><td></td><td className="biodata-child-label">b. Ibu</td><td className="biodata-colon">:</td><td>{normalizeMotherOccupation(student.pekerjaan_ibu)}</td></tr>
             <tr><td>16.</td><td>Nama Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.nama_wali)}</td></tr>
             <tr><td>17.</td><td>Alamat Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.alamat_wali)}</td></tr>
             <tr><td>18.</td><td>Pekerjaan Wali Peserta Didik</td><td className="biodata-colon">:</td><td>{display(student.pekerjaan_wali)}</td></tr>
@@ -380,7 +389,7 @@ export default function ReportCover() {
                   { label: '14. Nomor Telepon Rumah/HP', value: display(selectedStudent.no_hp_wali) },
                   { label: '15. Pekerjaan Orang Tua', section: true },
                   { label: 'a. Ayah', value: display(selectedStudent.pekerjaan_ayah), indent: true },
-                  { label: 'b. Ibu', value: display(selectedStudent.pekerjaan_ibu), indent: true },
+                  { label: 'b. Ibu', value: normalizeMotherOccupation(selectedStudent.pekerjaan_ibu), indent: true },
                   { label: '16. Nama Wali Peserta Didik', value: display(selectedStudent.nama_wali) },
                   { label: '17. Alamat Wali Peserta Didik', value: display(selectedStudent.alamat_wali) },
                   { label: '18. Pekerjaan Wali Peserta Didik', value: display(selectedStudent.pekerjaan_wali) },
