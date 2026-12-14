@@ -49,7 +49,7 @@ function dateId(input: string | null) {
 function websiteLabel(input: string | null | undefined) {
   return value(input).replace(/^https?:\/\//i, '').replace(/\/$/, '');
 }
-const SCHOOL_ADDRESS = 'Jl. Kuri Lompo, Nisombalia, Kec. Marusu, Kabupaten Maros';
+const SCHOOL_ADDRESS = 'Jl. Kuri Lompo, Desa Nisombalia, Kec. Marusu, Kabupaten Maros';
 function schoolAddress() {
   return 'Jl. Kuri Lompo, Desa Nisombalia, Kec. Marusu, Kabupaten Maros, Sulawesi Selatan';
 }
