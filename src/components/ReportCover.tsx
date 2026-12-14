@@ -51,7 +51,7 @@ function websiteLabel(input: string | null | undefined) {
 }
 const SCHOOL_ADDRESS = 'Jl. Kuri Lompo, Nisombalia, Kec. Marusu, Kabupaten Maros';
 function schoolAddress() {
-  return 'Jl. Kuri Lompo, Nisombalia, Kec. Marusu, Kabupaten Maros, Sulawesi Selatan';
+  return 'Jl. Kuri Lompo, Desa Nisombalia, Kec. Marusu, Kabupaten Maros, Sulawesi Selatan';
 }
 function normalizeMotherOccupation(input: string | null | undefined) {
   const occupation = value(input);
