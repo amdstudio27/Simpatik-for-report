@@ -1,0 +1,17 @@
+/* Ukuran font cetak 12 pt untuk isi sampul rapor halaman 2, 3, dan 4 (judul tidak diubah) */
+@media print {
+  .cover-sheet.cover-page-two .school-data-list,
+  .cover-sheet.cover-page-three ol,
+  .cover-sheet.cover-page-three .grade-notes,
+  .cover-sheet.cover-page-four .biodata-table,
+  .cover-sheet.cover-page-four .signature-block {
+    font-size: 12pt !important;
+  }
+
+  /* Jarak halaman 4 dirapatkan agar tetap muat satu lembar */
+  .cover-sheet.cover-page-four h2 { margin-bottom: 14pt !important; }
+  .cover-sheet.cover-page-four .biodata-table { line-height: 1.25 !important; }
+  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .12em !important; }
+  .cover-sheet.cover-page-four .signature-block { margin-top: 10pt !important; line-height: 1.25; }
+  .cover-sheet.cover-page-four .signature-space { height: .6in !important; }
+}
