@@ -10,7 +10,6 @@
   }
   .print-root .cover-sheet,
   .print-root .cover-sheet * { line-height: 1.5 !important; }
-  .print-root .cover-page-one .ministry-title { margin-top: auto; }
 
   .cover-sheet.cover-page-two .school-data-list,
   .cover-sheet.cover-page-three ol,
