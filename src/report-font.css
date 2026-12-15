@@ -1,4 +1,4 @@
-/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 4 cm. Spasi 2 dan font 12 pt untuk halaman 2, 3, 4; halaman 1 spasi 1,5.
+/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 2,5 cm. Spasi 2 dan font 12 pt untuk halaman 2, 3, 4; halaman 1 spasi 1,5.
    Versi spasi 1,5 ada di commit 5dc8662. */
 @media print {
   @page { size: 215mm 330mm; margin: 0; }
@@ -7,7 +7,7 @@
     width: 215mm !important;
     height: 329.5mm !important;
     box-sizing: border-box !important;
-    padding-top: 4cm !important;
+    padding-top: 2.5cm !important;
   }
   .print-root .cover-sheet,
   .print-root .cover-sheet * { line-height: 1.5 !important; }
