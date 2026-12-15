@@ -36,12 +36,12 @@
 
   /* Poin 1–4 petunjuk penggunaan halaman 3 rata kiri-kanan */
   .print-root .cover-sheet.cover-page-three ol {
-    padding-left: 0 !important;
-    list-style-position: inside !important;
+    padding-left: 1.5em !important;
+    list-style-position: outside !important;
     text-align: justify !important;
   }
   .print-root .cover-sheet.cover-page-three ol li {
-    padding-left: 0 !important;
+    padding-left: .15em !important;
     text-align: justify !important;
   }
 
