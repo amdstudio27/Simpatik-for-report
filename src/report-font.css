@@ -1,5 +1,5 @@
-/* Sampul rapor: kertas F4 (215 x 330 mm). Spasi 2 untuk halaman 2, 3, 4; halaman 1 spasi 1,5.
-   Kondisi sebelumnya (spasi 1,5) ada di commit 5dc8662. */
+/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 4 cm. Spasi 2 untuk halaman 2, 3, 4; halaman 1 spasi 1,5.
+   Versi spasi 1,5 ada di commit 5dc8662. */
 @media print {
   @page { size: 215mm 330mm; margin: 0; }
   html, body, #root, .print-root { width: 215mm !important; }
@@ -27,8 +27,8 @@
     font-size: 12pt !important;
   }
 
-  /* Halaman 4: 11 pt dan margin atas 3 cm agar spasi 2 muat satu lembar */
-  .print-root .cover-sheet.cover-page-four { padding-top: 3cm !important; padding-bottom: .25in !important; }
+  /* Halaman 4: font 11 pt */
+  .print-root .cover-sheet.cover-page-four { padding-bottom: .25in !important; }
   .cover-sheet.cover-page-four .biodata-table,
   .cover-sheet.cover-page-four .signature-block { font-size: 11pt !important; }
   .cover-sheet.cover-page-four h2 { margin-bottom: 36pt !important; }
