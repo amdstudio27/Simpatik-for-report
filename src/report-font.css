@@ -45,6 +45,9 @@
     text-align: center !important;
   }
 
+  /* Samakan jarak baris predikat dengan line-height teks petunjuk; hapus margin bawaan paragraf */
+  .print-root .cover-sheet.cover-page-three .grade-notes p { margin: 0 !important; }
+
   /* Halaman 4 */
   .print-root .cover-sheet.cover-page-four { padding-bottom: .25in !important; }
   .print-root .cover-sheet.cover-page-four h2 { margin-bottom: .7cm !important; }
