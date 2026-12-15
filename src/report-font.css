@@ -38,5 +38,6 @@
   .cover-sheet.cover-page-four .biodata-table col:nth-child(1) { width: 1.1cm !important; }
   .cover-sheet.cover-page-four .biodata-table col:nth-child(2) { width: calc(40% - 1.1cm) !important; }
   .cover-sheet.cover-page-four .signature-block { margin-top: 8pt !important; }
-  .cover-sheet.cover-page-four .signature-space { height: .4in !important; }
+  /* Ruang tanda tangan: .4in ditambah 1 spasi (16.5 pt) */
+  .cover-sheet.cover-page-four .signature-space { height: calc(.4in + 16.5pt) !important; }
 }
