@@ -34,18 +34,20 @@
   .print-root .cover-sheet.cover-page-two .school-data-list { margin-top: .7cm !important; }
   .print-root .cover-sheet.cover-page-three h2 { margin-bottom: .7cm !important; }
 
-  /* Poin 1–4 petunjuk penggunaan halaman 3 rata tengah */
+  /* Poin 1–4 petunjuk penggunaan halaman 3 rata kiri-kanan */
   .print-root .cover-sheet.cover-page-three ol {
     padding-left: 0 !important;
     list-style-position: inside !important;
-    text-align: center !important;
+    text-align: justify !important;
   }
   .print-root .cover-sheet.cover-page-three ol li {
     padding-left: 0 !important;
-    text-align: center !important;
+    text-align: justify !important;
   }
 
-  /* Samakan jarak baris predikat dengan line-height teks petunjuk; hapus margin bawaan paragraf */
+  /* Jarak dua baris setelah poin 4; judul ke A dan antar A–D satu baris normal */
+  .print-root .cover-sheet.cover-page-three .grade-notes { margin: 4em 0 0 4.8% !important; }
+  .print-root .cover-sheet.cover-page-three .grade-notes strong { margin-bottom: 0 !important; }
   .print-root .cover-sheet.cover-page-three .grade-notes p { margin: 0 !important; }
 
   /* Halaman 4 */
