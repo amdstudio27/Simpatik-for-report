@@ -1,4 +1,4 @@
-/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 3 cm, spasi 1,5, isi halaman 2, 3, 4 berukuran 12 pt */
+/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 4 cm, spasi 1,5, isi halaman 2, 3, 4 berukuran 12 pt */
 @media print {
   @page { size: 215mm 330mm; margin: 0; }
   html, body, #root, .print-root { width: 215mm !important; }
@@ -6,7 +6,7 @@
     width: 215mm !important;
     height: 329.5mm !important;
     box-sizing: border-box !important;
-    padding-top: 3cm !important;
+    padding-top: 4cm !important;
   }
   .print-root .cover-sheet,
   .print-root .cover-sheet * { line-height: 1.5 !important; }
@@ -21,12 +21,12 @@
   }
 
   /* Jarak halaman 4 */
-  .cover-sheet.cover-page-four h2 { margin-bottom: 14pt !important; }
-  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .2em !important; }
+  .cover-sheet.cover-page-four h2 { margin-bottom: 12pt !important; }
+  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .05em !important; }
   .cover-sheet.cover-page-four .biodata-table .biodata-parent td { padding-top: 0 !important; }
   /* Kolom nomor diperlebar agar nomor tidak mepet dengan tulisan */
   .cover-sheet.cover-page-four .biodata-table col:nth-child(1) { width: 1.1cm !important; }
   .cover-sheet.cover-page-four .biodata-table col:nth-child(2) { width: calc(40% - 1.1cm) !important; }
-  .cover-sheet.cover-page-four .signature-block { margin-top: 12pt !important; }
-  .cover-sheet.cover-page-four .signature-space { height: .62in !important; }
+  .cover-sheet.cover-page-four .signature-block { margin-top: 8pt !important; }
+  .cover-sheet.cover-page-four .signature-space { height: .55in !important; }
 }
