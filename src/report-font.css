@@ -8,10 +8,11 @@
     font-size: 12pt !important;
   }
 
-  /* Jarak halaman 4 dirapatkan agar tetap muat satu lembar */
-  .cover-sheet.cover-page-four h2 { margin-bottom: 14pt !important; }
-  .cover-sheet.cover-page-four .biodata-table { line-height: 1.25 !important; }
-  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .12em !important; }
-  .cover-sheet.cover-page-four .signature-block { margin-top: 10pt !important; line-height: 1.25; }
-  .cover-sheet.cover-page-four .signature-space { height: .6in !important; }
+  /* Jarak baris halaman 4, diatur agar tetap muat satu lembar */
+  .cover-sheet.cover-page-four { padding-top: .4in !important; padding-bottom: .4in !important; }
+  .cover-sheet.cover-page-four h2 { margin-bottom: 12pt !important; }
+  .cover-sheet.cover-page-four .biodata-table { line-height: 1.3 !important; }
+  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .3em !important; }
+  .cover-sheet.cover-page-four .signature-block { margin-top: 8pt !important; line-height: 1.25; }
+  .cover-sheet.cover-page-four .signature-space { height: .5in !important; }
 }
