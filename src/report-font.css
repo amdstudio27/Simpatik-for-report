@@ -1,13 +1,15 @@
-/* Sampul rapor: dicetak dengan pilihan Legal pada kertas F4, isi halaman 2, 3, 4 berukuran 12 pt */
+/* Sampul rapor: kertas F4 (215 x 330 mm), margin atas 3 cm, spasi 1,5, isi halaman 2, 3, 4 berukuran 12 pt */
 @media print {
-  /* Halaman Legal (8.5 x 14 in); isi hanya memakai 13 in bagian atas (F4), 1 in bawah dibiarkan kosong */
-  @page { size: 8.5in 14in; margin: 0; }
-  .print-root .cover-sheet { height: 14in !important; box-sizing: border-box !important; }
-  .print-root .cover-page-one { padding-bottom: 1.4in !important; }
-  .print-root .cover-page-two,
-  .print-root .cover-page-three { padding-bottom: 1.62in !important; }
-  .print-root .cover-sheet.cover-page-four { padding-bottom: 1.4in !important; }
-  .print-root .cover-sheet > .watermark-logo { top: 6.5in !important; }
+  @page { size: 215mm 330mm; margin: 0; }
+  html, body, #root, .print-root { width: 215mm !important; }
+  .print-root .cover-sheet {
+    width: 215mm !important;
+    height: 329.5mm !important;
+    box-sizing: border-box !important;
+    padding-top: 3cm !important;
+  }
+  .print-root .cover-sheet,
+  .print-root .cover-sheet * { line-height: 1.5 !important; }
   .print-root .cover-page-one .ministry-title { margin-top: auto; }
 
   .cover-sheet.cover-page-two .school-data-list,
@@ -19,14 +21,12 @@
   }
 
   /* Jarak halaman 4 */
-  .cover-sheet.cover-page-four { padding-top: .4in !important; }
   .cover-sheet.cover-page-four h2 { margin-bottom: 14pt !important; }
-  .cover-sheet.cover-page-four .biodata-table { line-height: 1.3 !important; }
-  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .65em !important; }
+  .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .2em !important; }
   .cover-sheet.cover-page-four .biodata-table .biodata-parent td { padding-top: 0 !important; }
   /* Kolom nomor diperlebar agar nomor tidak mepet dengan tulisan */
   .cover-sheet.cover-page-four .biodata-table col:nth-child(1) { width: 1.1cm !important; }
   .cover-sheet.cover-page-four .biodata-table col:nth-child(2) { width: calc(40% - 1.1cm) !important; }
-  .cover-sheet.cover-page-four .signature-block { margin-top: 12pt !important; line-height: 1.25; }
+  .cover-sheet.cover-page-four .signature-block { margin-top: 12pt !important; }
   .cover-sheet.cover-page-four .signature-space { height: .62in !important; }
 }
