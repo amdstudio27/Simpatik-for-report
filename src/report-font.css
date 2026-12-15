@@ -1,8 +1,13 @@
-/* Sampul rapor: kertas F4 dan isi halaman 2, 3, 4 berukuran 12 pt (judul tidak diubah) */
+/* Sampul rapor: dicetak dengan pilihan Legal pada kertas F4, isi halaman 2, 3, 4 berukuran 12 pt */
 @media print {
-  /* F4 (sekitar 215 x 330 mm) */
-  @page { size: 8.5in 13in; margin: 0; }
-  .print-root .cover-sheet { height: 13in !important; }
+  /* Halaman Legal (8.5 x 14 in); isi hanya memakai 13 in bagian atas (F4), 1 in bawah dibiarkan kosong */
+  @page { size: 8.5in 14in; margin: 0; }
+  .print-root .cover-sheet { height: 14in !important; box-sizing: border-box !important; }
+  .print-root .cover-page-one { padding-bottom: 1.4in !important; }
+  .print-root .cover-page-two,
+  .print-root .cover-page-three { padding-bottom: 1.62in !important; }
+  .print-root .cover-sheet.cover-page-four { padding-bottom: 1.4in !important; }
+  .print-root .cover-sheet > .watermark-logo { top: 6.5in !important; }
   .print-root .cover-page-one .ministry-title { margin-top: auto; }
 
   .cover-sheet.cover-page-two .school-data-list,
@@ -14,7 +19,7 @@
   }
 
   /* Jarak halaman 4 */
-  .cover-sheet.cover-page-four { padding-top: .4in !important; padding-bottom: .4in !important; }
+  .cover-sheet.cover-page-four { padding-top: .4in !important; }
   .cover-sheet.cover-page-four h2 { margin-bottom: 14pt !important; }
   .cover-sheet.cover-page-four .biodata-table { line-height: 1.3 !important; }
   .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .65em !important; }
