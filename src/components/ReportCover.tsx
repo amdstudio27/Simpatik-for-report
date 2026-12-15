@@ -34,6 +34,23 @@ function value(input: string | number | null | undefined) {
   return input === null || input === undefined ? '' : String(input).trim();
 }
 function display(input: string | number | null | undefined) { const text = value(input); return text || '-'; }
+function numberWordsId(input: number): string {
+  if (!Number.isInteger(input) || input < 0 || input > 999) return '';
+  const words = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+  if (input < 10) return words[input];
+  if (input === 10) return 'sepuluh';
+  if (input === 11) return 'sebelas';
+  if (input < 20) return words[input - 10] + ' belas';
+  if (input < 100) return words[Math.floor(input / 10)] + ' puluh' + (input % 10 ? ' ' + numberWordsId(input % 10) : '');
+  if (input === 100) return 'seratus';
+  if (input < 200) return 'seratus' + (input % 100 ? ' ' + numberWordsId(input % 100) : '');
+  return words[Math.floor(input / 100)] + ' ratus' + (input % 100 ? ' ' + numberWordsId(input % 100) : '');
+}
+function childOrderLabel(input: number | null) {
+  if (input === null) return '-';
+  const words = numberWordsId(input);
+  return words ? input + ' (' + words + ')' : String(input);
+}
 function studentAddress(input: string | null | undefined) {
   const address = value(input);
   if (!address) return '-';
@@ -167,7 +184,7 @@ function CoverPages({ student, school }: { student: StudentRow; school: SchoolRo
             <tr><td>4.</td><td>Jenis Kelamin</td><td className="biodata-colon">:</td><td>{display(gender)}</td></tr>
             <tr><td>5.</td><td>Agama</td><td className="biodata-colon">:</td><td>{display(student.agama)}</td></tr>
             <tr><td>6.</td><td>Status dalam Keluarga</td><td className="biodata-colon">:</td><td>{display(student.status_dalam_keluarga)}</td></tr>
-            <tr><td>7.</td><td>Anak ke</td><td className="biodata-colon">:</td><td>{display(student.anak_ke)}</td></tr>
+            <tr><td>7.</td><td>Anak ke</td><td className="biodata-colon">:</td><td>{childOrderLabel(student.anak_ke)}</td></tr>
             <tr><td>8.</td><td>Alamat Peserta Didik</td><td className="biodata-colon">:</td><td>{studentAddress(student.alamat)}</td></tr>
             <tr><td>9.</td><td>Nomor Telepon Rumah</td><td className="biodata-colon">:</td><td>{display(studentPhone)}</td></tr>
             <tr><td>10.</td><td>Sekolah/Madrasah Asal</td><td className="biodata-colon">:</td><td>{display(student.asal_sekolah)}</td></tr>
