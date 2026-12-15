@@ -23,6 +23,12 @@ const TUT_WURI_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb
 const NSS = '202190109003';
 const SCHOOL_LOGO = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
 const STUDENT_DETAIL_SELECT = 'id,nama,nis,nisn,kelas_id,status,tempat_lahir,tanggal_lahir,jenis_kelamin,agama,alamat,no_hp,nama_ayah,nama_ibu,pekerjaan_ayah,pekerjaan_ibu,nama_wali,no_hp_wali,asal_sekolah,tahun_masuk,anak_ke,status_dalam_keluarga,alamat_orang_tua,pekerjaan_wali,alamat_wali,tanggal_diterima,kelas(nama,tingkat)';
+// Siswa tidak aktif: datanya tetap di Supabase, hanya disembunyikan dari sampul rapor.
+const INACTIVE_STUDENT_IDS = new Set([
+  71, // Afika
+  121, // Muh. Irgy Regino
+  125, // Muh. Nisar
+]);
 
 function value(input: string | number | null | undefined) {
   return input === null || input === undefined ? '' : String(input).trim();
@@ -258,7 +264,7 @@ export default function ReportCover() {
       const failure = studentResult.error || classResult.error || schoolResult.error;
       if (failure) setError(failure.message || 'Data sampul rapor gagal dimuat.');
       else {
-        const rows = (studentResult.data || []) as unknown as StudentRow[];
+        const rows = ((studentResult.data || []) as unknown as StudentRow[]).filter(row => !INACTIVE_STUDENT_IDS.has(row.id));
         setStudents(rows);
         setClasses((classResult.data || []) as ClassRow[]);
         setSchool((schoolResult.data || null) as SchoolRow | null);
