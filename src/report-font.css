@@ -34,6 +34,17 @@
   .print-root .cover-sheet.cover-page-two .school-data-list { margin-top: .7cm !important; }
   .print-root .cover-sheet.cover-page-three h2 { margin-bottom: .7cm !important; }
 
+  /* Poin 1–4 petunjuk penggunaan halaman 3 rata tengah */
+  .print-root .cover-sheet.cover-page-three ol {
+    padding-left: 0 !important;
+    list-style-position: inside !important;
+    text-align: center !important;
+  }
+  .print-root .cover-sheet.cover-page-three ol li {
+    padding-left: 0 !important;
+    text-align: center !important;
+  }
+
   /* Halaman 4 */
   .print-root .cover-sheet.cover-page-four { padding-bottom: .25in !important; }
   .print-root .cover-sheet.cover-page-four h2 { margin-bottom: .7cm !important; }
