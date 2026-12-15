@@ -29,9 +29,14 @@
     font-size: 12pt !important;
   }
 
+  /* Jarak judul ke isi halaman 2, 3, dan 4 */
+  .print-root .cover-sheet.cover-page-two h2 { margin-bottom: .4cm !important; }
+  .print-root .cover-sheet.cover-page-two .school-data-list { margin-top: 1cm !important; }
+  .print-root .cover-sheet.cover-page-three h2 { margin-bottom: 1cm !important; }
+
   /* Halaman 4 */
   .print-root .cover-sheet.cover-page-four { padding-bottom: .25in !important; }
-  .cover-sheet.cover-page-four h2 { margin-bottom: 36pt !important; }
+  .print-root .cover-sheet.cover-page-four h2 { margin-bottom: 1cm !important; }
   .cover-sheet.cover-page-four .biodata-table td { padding-bottom: 0 !important; }
   .cover-sheet.cover-page-four .biodata-table .biodata-parent td { padding-top: 0 !important; }
   /* Kolom nomor diperlebar agar nomor tidak mepet dengan tulisan */
