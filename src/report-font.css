@@ -19,8 +19,8 @@
     font-size: 12pt !important;
   }
 
-  /* Jarak halaman 4 */
-  .cover-sheet.cover-page-four h2 { margin-bottom: 12pt !important; }
+  /* Jarak halaman 4: judul ke nomor 1 setara dua kali Enter (2 baris x 12 pt x 1,5) */
+  .cover-sheet.cover-page-four h2 { margin-bottom: 36pt !important; }
   .cover-sheet.cover-page-four .biodata-table td { padding-bottom: .05em !important; }
   .cover-sheet.cover-page-four .biodata-table .biodata-parent td { padding-top: 0 !important; }
   /* Kolom nomor diperlebar agar nomor tidak mepet dengan tulisan */
