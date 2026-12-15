@@ -37,6 +37,8 @@
   /* Kolom nomor diperlebar agar nomor tidak mepet dengan tulisan */
   .cover-sheet.cover-page-four .biodata-table col:nth-child(1) { width: 1.1cm !important; }
   .cover-sheet.cover-page-four .biodata-table col:nth-child(2) { width: calc(40% - 1.1cm) !important; }
+  /* Hanya titik dua yang digeser 0,7 cm ke kiri; teks tetap di tempatnya */
+  .cover-sheet.cover-page-four .biodata-table .biodata-colon { position: relative; left: -.7cm; }
   .cover-sheet.cover-page-four .signature-block { margin-top: 8pt !important; }
   /* Ruang tanda tangan: .4in ditambah 1 spasi (16.5 pt) */
   .cover-sheet.cover-page-four .signature-space { height: calc(.4in + 16.5pt) !important; }
