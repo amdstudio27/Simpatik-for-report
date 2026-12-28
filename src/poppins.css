@@ -1,0 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+/* Poppins untuk seluruh tampilan aplikasi. Lembar cetak sampul rapor (.cover-sheet) tidak diubah. */
+body, body *:not(.cover-sheet):not(.cover-sheet *) {
+  font-family: 'Poppins', system-ui, sans-serif !important;
+}
