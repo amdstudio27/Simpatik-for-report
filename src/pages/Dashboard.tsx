@@ -1,89 +1,124 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BookOpenCheck, ClipboardList, LoaderCircle, NotebookPen, RefreshCw, Target, Users } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { ChevronRight, Megaphone, RefreshCw, Users } from 'lucide-react';
+import { publicSupabase, supabase } from '../lib/supabase';
 import { errText, type Refs } from '../lib/refs';
+import './dashboard.css';
 
-type Row = { id: number; nama: string; siswa: number; nilai: number; capaian: number; catatan: number };
+type Pupil = { id: number; nama: string; kelas_id: number | null };
+type Score = { siswa_id: number | string; mapel: string; nilai: string | number | null };
+
+const LOGO = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
+const isNumber = (v: Score['nilai']) => /^\s*\d+(\.\d+)?\s*$/.test(String(v ?? ''));
+const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+
+async function loadScores(semester: string, tahun: string) {
+  const all: Score[] = [];
+  for (let from = 0; ; from += 1000) {
+    let q = supabase.from('simpatik_nilai_rapor').select('siswa_id,mapel,nilai').eq('semester', semester).order('siswa_id').order('mapel').range(from, from + 999);
+    if (tahun) q = q.eq('tahun_ajaran', tahun);
+    const { data, error } = await q;
+    if (error) throw error;
+    all.push(...((data || []) as Score[]));
+    if (!data || data.length < 1000) return all;
+  }
+}
 
 export default function Dashboard({ refs, onGo }: { refs: Refs; onGo: (menu: string) => void }) {
-  const [rows, setRows] = useState<Row[]>([]);
+  const [pupils, setPupils] = useState<Pupil[]>([]);
+  const [scores, setScores] = useState<Score[]>([]);
+  const [me, setMe] = useState({ nama: '', peran: '' });
+  const [news, setNews] = useState('');
+  const [kelasId, setKelasId] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const semester = /2|genap/i.test(String(refs.semester)) ? '2' : '1';
+  const tahun = String(refs.tahun || '').match(/\d{4}\/\d{4}/)?.[0] || '';
 
   const load = useCallback(async () => {
-    if (!refs.tahunId) return;
     setLoading(true); setError('');
     try {
-      const base = { tahun_ajaran_id: refs.tahunId, semester: refs.semester };
-      const [st, pn, cp, cw] = await Promise.all([
-        supabase.from('siswa').select('id,kelas_id').eq('status', 'disetujui'),
-        supabase.from('penilaian').select('id,kelas_id').eq('jenis_penilaian', 'Nilai Rapor').match(base),
-        supabase.from('capaian_kompetensi').select('kelas_id,teks').match(base),
-        supabase.from('catatan_wali_kelas').select('siswa_id').match(base),
+      const [st, nilai] = await Promise.all([
+        supabase.from('siswa').select('id,nama,kelas_id').eq('status', 'disetujui').limit(1000),
+        loadScores(semester, tahun),
       ]);
-      const failed = st.error || pn.error || cp.error || cw.error;
-      if (failed) throw failed;
-      const students = (st.data || []) as { id: number; kelas_id: number | null }[];
-      const heads = (pn.data || []) as { id: number; kelas_id: number | null }[];
-      const capaian = (cp.data || []) as { kelas_id: number; teks: string }[];
-      const catatan = new Set(((cw.data || []) as { siswa_id: number }[]).map(r => r.siswa_id));
-      const result: Row[] = [];
-      for (const k of refs.kelas) {
-        const ids = heads.filter(h => h.kelas_id === k.id).map(h => h.id);
-        let nilai = 0;
-        if (ids.length) {
-          const c = await supabase.from('penilaian_siswa').select('id', { count: 'exact', head: true }).in('penilaian_id', ids).not('skor', 'is', null);
-          if (c.error) throw c.error;
-          nilai = c.count ?? 0;
-        }
-        const pupils = students.filter(s => s.kelas_id === k.id);
-        result.push({
-          id: k.id, nama: 'Kelas ' + k.tingkat, siswa: pupils.length, nilai,
-          capaian: capaian.filter(c => c.kelas_id === k.id && c.teks.trim() !== '').length,
-          catatan: pupils.filter(s => catatan.has(s.id)).length,
-        });
-      }
-      setRows(result);
+      if (st.error) throw st.error;
+      setPupils((st.data || []) as Pupil[]);
+      setScores(nilai);
     } catch (e) { setError(errText(e, 'Data dashboard gagal dimuat.')); }
     finally { setLoading(false); }
-  }, [refs.tahunId, refs.semester, refs.kelas]);
+  }, [semester, tahun]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return;
+      const profile = await supabase.from('profil').select('nama,peran').eq('id', data.user.id).maybeSingle();
+      if (profile.data) setMe({ nama: String(profile.data.nama || ''), peran: String(profile.data.peran || '').replaceAll('_', ' ') });
+    })();
+    void (async () => {
+      const { data } = await publicSupabase.from('pengumuman').select('judul').eq('status', 'terbit')
+        .lte('diterbitkan_pada', new Date().toISOString()).order('diterbitkan_pada', { ascending: false }).limit(1);
+      setNews(String(data?.[0]?.judul || ''));
+    })();
+  }, []);
 
-  const totalStudents = rows.reduce((n, r) => n + r.siswa, 0);
-  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-  const mapelCount = refs.mapel.length;
+  const mapelCount = new Set(scores.filter(s => isNumber(s.nilai)).map(s => s.mapel)).size;
+  const byPupil = new Map<string, number[]>();
+  scores.filter(s => isNumber(s.nilai)).forEach(s => {
+    const key = String(s.siswa_id);
+    byPupil.set(key, [...(byPupil.get(key) || []), Number(s.nilai)]);
+  });
+  const summary = (list: Pupil[]) => {
+    const total = list.length * mapelCount;
+    const filled = list.reduce((n, p) => n + (byPupil.get(String(p.id))?.length || 0), 0);
+    return { filled, missing: Math.max(0, total - filled), percent: pct(filled, total) };
+  };
+  const classes = refs.kelas.map(k => ({ id: k.id, nama: 'Kelas ' + k.tingkat, list: pupils.filter(p => p.kelas_id === k.id) }));
+  const selected = classes.find(c => c.id === kelasId) || classes[0];
+  const ranking = (selected?.list || [])
+    .map(p => { const v = byPupil.get(String(p.id)) || []; return { ...p, rata: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }; })
+    .filter(p => p.rata > 0)
+    .sort((a, b) => b.rata - a.rata || a.nama.localeCompare(b.nama));
+  const all = summary(pupils);
 
   return (
-    <div className="stack">
-      <section className="hero">
-        <p>Selamat datang</p>
-        <h2>SIMPATIK for Report</h2>
-        <span>Rapor Semester {refs.semester} · {refs.tahun || 'Tahun ajaran belum diatur'}</span>
+    <div className="home">
+      <section className="home-hero">
+        <div className="home-brand">
+          <img src={LOGO} alt="Logo SMP Islam Al-Wasi’" />
+          <div><h2>E-RAPOR</h2><p>SMP Islam Al-Wasi’</p><small>Tahun Ajaran {refs.tahun || '-'} • Semester {semester === '1' ? 'Ganjil' : 'Genap'}</small></div>
+        </div>
+        <div className="home-welcome"><span>SELAMAT DATANG</span><strong>{me.nama || '…'}</strong><small>{me.peran}</small></div>
       </section>
-      {refs.error && <p className="msg err">{refs.error}</p>}
-      <div className="shortcuts">
-        <button onClick={() => onGo('Input Nilai')}><ClipboardList size={22} />Input Nilai</button>
-        <button onClick={() => onGo('Capaian Kompetensi')}><Target size={22} />Capaian</button>
-        <button onClick={() => onGo('Catatan Wali Kelas')}><NotebookPen size={22} />Catatan</button>
-      </div>
-      <div className="stats">
-        <article><Users size={20} /><strong>{totalStudents}</strong><span>Siswa aktif</span></article>
-        <article><BookOpenCheck size={20} /><strong>{mapelCount}</strong><span>Mata pelajaran</span></article>
-      </div>
-      <section className="card">
-        <div className="list-head"><strong>Progres pengisian rapor</strong>
-          <button className="link-btn" onClick={() => void load()} disabled={loading}><RefreshCw size={18} /></button></div>
-        {error && <p className="msg err">{error}</p>}
-        {loading && !rows.length ? <div className="empty"><LoaderCircle className="spin" /> Memuat…</div> : rows.map(r => (
-          <div className="prog" key={r.id}>
-            <div className="prog-title"><b>{r.nama}</b><small>{r.siswa} siswa</small></div>
-            {([['Nilai', r.nilai, r.siswa * mapelCount], ['Capaian', r.capaian, mapelCount], ['Catatan wali', r.catatan, r.siswa]] as const).map(([label, a, b]) => (
-              <div key={label} className="bar-row"><span>{label}</span>
-                <div className="track"><div className="fill" style={{ width: pct(a, b) + '%' }} /></div><em>{pct(a, b)}%</em></div>
-            ))}
-          </div>
-        ))}
+      {(refs.error || error) && <p className="msg err">{refs.error || error}</p>}
+      <section className="home-card">
+        <div className="home-row"><b className="home-title"><Megaphone size={18} />Pengumuman</b><button onClick={() => onGo('Pengumuman')}>Lihat<ChevronRight size={16} /></button></div>
+        <p className="home-mut">{news || 'Belum ada pengumuman.'}</p>
+      </section>
+      <section className="home-card home-count">
+        <i><Users size={24} /></i><div><strong>{pupils.length}</strong><p className="home-mut">Siswa terdaftar di database</p></div>
+      </section>
+      <section className="home-card">
+        <div className="home-row"><b>Progres Pengisian Nilai</b><button onClick={() => void load()} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} />Muat ulang</button></div>
+        <p className="home-big"><strong>{all.percent}%</strong> nilai terisi</p>
+        <div className="home-track"><div style={{ width: all.percent + '%' }} /></div>
+        <p className="home-mut"><Users size={14} /> {pupils.length} siswa • {all.filled} terisi • {all.missing} belum</p>
+      </section>
+      <h3>Perkembangan Rapor Setiap Kelas</h3>
+      {classes.map(c => { const s = summary(c.list); return (
+        <button key={c.id} className="home-card home-class" onClick={() => onGo('Input Nilai')}>
+          <span className="home-row"><b>{c.nama}</b><em>{s.percent}%<ChevronRight size={16} /></em></span>
+          <span className="home-track"><span style={{ width: s.percent + '%' }} /></span>
+          <span className="home-mut">{s.filled} terisi • {s.missing} belum</span>
+        </button>
+      ); })}
+      <div className="home-row"><h3>Peringkat Siswa per Kelas</h3><span className="home-mut">{selected?.list.length || 0} siswa</span></div>
+      <section className="home-card home-rank">
+        <select value={selected?.id || 0} onChange={e => setKelasId(Number(e.target.value))} aria-label="Pilih kelas">
+          {classes.map(c => <option key={c.id} value={c.id}>{c.nama}</option>)}
+        </select>
+        <ol>{ranking.map((p, i) => <li key={p.id}><i className={'r' + (i + 1)}>{i + 1}</i><span>{p.nama}</span><b>{Number(p.rata.toFixed(2))}</b></li>)}</ol>
       </section>
     </div>
   );
