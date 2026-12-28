@@ -4,9 +4,16 @@ body, body *:not(.cover-sheet):not(.cover-sheet *) {
   font-family: 'Poppins', system-ui, sans-serif !important;
 }
 
-/* Header ringkas: tombol menu, kembali, dan lonceng 38px */
-.topcard { border-radius: 18px; padding: 8px 10px; gap: 10px; }
-.topcard .round-btn { width: 38px; height: 38px; border-radius: 11px; }
-.topcard .round-btn svg { width: 20px; height: 20px; }
-.topcard .titles h1 { font-size: 16px; }
-.topcard .titles span { font-size: 12px; margin-top: 0; }
+/* Header ringkas */
+.topcard { border-radius: 16px; padding: 7px 9px; gap: 10px; }
+.topcard .round-btn { width: 34px; height: 34px; border-radius: 10px; }
+.topcard .round-btn svg { width: 18px; height: 18px; }
+.topcard .titles h1 { font-size: 14px; }
+.topcard .titles span { font-size: 11px; margin-top: 0; }
+
+/* Navigasi bawah ringkas, seperti tampilan acuan */
+.bottomnav { padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+.bottomnav button { gap: 3px; padding: 4px 2px; font-size: 10px; font-weight: 500; align-content: start; }
+.bottomnav button.on { font-weight: 600; }
+.bottomnav button svg { width: 20px; height: 20px; }
+.page { padding-bottom: 80px; }
