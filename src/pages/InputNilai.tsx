@@ -18,6 +18,13 @@ const MAPEL = [
 ];
 const SEMESTER = '1';
 
+// Rentang KKM: tingkat kelas -> semester.
+const KKM: Record<number, Record<'1' | '2', { aktif: string; tahfiz: string }>> = {
+  7: { '1': { aktif: '80-90', tahfiz: '80-85' }, '2': { aktif: '85-90', tahfiz: '85-87' } },
+  8: { '1': { aktif: '83-90', tahfiz: '85-88' }, '2': { aktif: '84-90', tahfiz: '85-88' } },
+  9: { '1': { aktif: '85-92', tahfiz: '85-90' }, '2': { aktif: '85-92', tahfiz: '85-90' } },
+};
+
 function previousYear(tahun: string) {
   const [a, b] = tahun.split('/').map(Number);
   return a && b ? (a - 1) + '/' + (b - 1) : '';
@@ -37,6 +44,7 @@ export default function InputNilai({ refs }: { refs: Refs }) {
 
   const lastYear = previousYear(refs.tahun);
   const kelas = refs.kelas.find(k => String(k.id) === kelasId);
+  const kkm = kelas ? KKM[kelas.tingkat]?.[SEMESTER] : undefined;
   const chosen = Boolean(kelasId && mapel && refs.tahun);
 
   useEffect(() => {
@@ -112,14 +120,14 @@ export default function InputNilai({ refs }: { refs: Refs }) {
           <div className="list-head"><strong>{students.length} Siswa</strong><span>Nilai: {mapel}</span></div>
           <p className="hint">Kolom kiri = nilai Semester 2 {lastYear} (tidak dapat diubah).</p>
           <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
-          {kelas?.tingkat === 7 && <p className="nilai-kkm">KKM Kelas 7 • Semester 1: Aktif <b>80-90</b> • Tahfiz <b>80-85</b></p>}
+          {kelas && kkm && <p className="nilai-kkm">KKM Kelas {kelas.tingkat} • Semester {SEMESTER}: Aktif <b>{kkm.aktif}</b> • Tahfiz <b>{kkm.tahfiz}</b></p>}
           {loading ? <div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div> : (
             <ul className="nilai-list">
               {students.map(s => (
                 <li className="nilai-row" key={s.id}>
                   <div><b>{s.nama}</b>{s.is_tahfiz && <span className="nilai-tahfiz">Tahfiz</span>}<small>NIS: {s.nis || '-'} • NISN: {s.nisn || '-'}</small></div>
                   <span className="nilai-lalu">{previous[s.id] || '-'}</span>
-                  <input inputMode="decimal" aria-label={'Nilai ' + s.nama} value={scores[s.id] ?? ''}
+                  <input inputMode="decimal" aria-label={'Nilai ' + s.nama} placeholder={s.is_tahfiz ? kkm?.tahfiz : kkm?.aktif} value={scores[s.id] ?? ''}
                     onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
                 </li>
               ))}
