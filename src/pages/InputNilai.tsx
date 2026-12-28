@@ -1,92 +1,92 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardList, LoaderCircle, RefreshCw, Save } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { errText, kelasLabel, type Refs } from '../lib/refs';
+import { errText, type Refs } from '../lib/refs';
 import { Field, Msg, noNotice, type Notice } from '../components/ui';
+import './inputNilai.css';
 
-type Student = { id: number; nama: string; nis: string | null; nisn: string | null };
+type Student = { id: number; nama: string; nis: string | null; nisn: string | null; is_tahfiz: boolean | null };
+type Row = { siswa_id: number; nilai: string | null; semester: string; tahun_ajaran: string };
+type Scores = Record<number, string>;
+
+// Nama mapel harus sama persis dengan isi tabel simpatik_nilai_rapor.
+const MAPEL = [
+  'Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila dan Kewarganegaraan', 'Bahasa Indonesia', 'Matematika',
+  'Ilmu Pengetahuan Alam', 'Ilmu Pengetahuan Sosial', 'Bahasa Inggris', 'Seni Budaya', 'Pendidikan Jasmani, Olahraga dan Kesehatan',
+  'Prakarya', 'TIK', 'Bahasa Daerah', 'Baca Tulis Al-Qur\'an', 'Bahasa Arab', 'Dirasah Islamiyah', 'Tahsin',
+  'Bacaan Sholat, Doa dan Zikir', 'Tahfiz',
+];
+const SEMESTER = '1';
+
+function previousYear(tahun: string) {
+  const [a, b] = tahun.split('/').map(Number);
+  return a && b ? (a - 1) + '/' + (b - 1) : '';
+}
 
 export default function InputNilai({ refs }: { refs: Refs }) {
   const [kelasId, setKelasId] = useState('');
-  const [mapelId, setMapelId] = useState('');
+  const [mapel, setMapel] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
-  const [scores, setScores] = useState<Record<number, string>>({});
+  const [scores, setScores] = useState<Scores>({});
+  const [saved, setSaved] = useState<Scores>({});
+  const [previous, setPrevious] = useState<Scores>({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(noNotice);
   const [tick, setTick] = useState(0);
 
-  useEffect(() => { if (!kelasId && refs.kelas[0]) setKelasId(String(refs.kelas[0].id)); }, [refs.kelas, kelasId]);
-  useEffect(() => { if (!mapelId && refs.mapel[0]) setMapelId(String(refs.mapel[0].id)); }, [refs.mapel, mapelId]);
+  const lastYear = previousYear(refs.tahun);
+  const kelas = refs.kelas.find(k => String(k.id) === kelasId);
+  const chosen = Boolean(kelasId && mapel && refs.tahun);
 
   useEffect(() => {
-    if (!kelasId || !mapelId || !refs.tahunId) return;
+    if (!kelasId || !mapel || !refs.tahun) return;
     let alive = true;
     (async () => {
-      setLoading(true); setNotice(noNotice);
-      const stu = await supabase.from('siswa').select('id,nama,nis,nisn')
+      setLoading(true); setNotice(noNotice); setStudents([]); setScores({}); setSaved({}); setPrevious({});
+      const stu = await supabase.from('siswa').select('id,nama,nis,nisn,is_tahfiz')
         .eq('status', 'disetujui').eq('kelas_id', Number(kelasId)).order('nama');
-      if (stu.error) { if (alive) { setNotice({ kind: 'err', text: errText(stu.error) }); setLoading(false); } return; }
-      const head = await supabase.from('penilaian').select('id').match({
-        kelas_id: Number(kelasId), mapel_id: Number(mapelId), tahun_ajaran_id: refs.tahunId,
-        semester: refs.semester, jenis_penilaian: 'Nilai Rapor',
-      }).maybeSingle();
-      const next: Record<number, string> = {};
-      if (head.data?.id) {
-        const rows = await supabase.from('penilaian_siswa').select('siswa_id,skor').eq('penilaian_id', head.data.id);
-        ((rows.data || []) as { siswa_id: number; skor: number | null }[])
-          .forEach(r => { if (r.skor !== null) next[r.siswa_id] = String(r.skor); });
-      }
+      const list = (stu.data || []) as Student[];
+      const rows = list.length
+        ? await supabase.from('simpatik_nilai_rapor').select('siswa_id,nilai,semester,tahun_ajaran')
+          .eq('mapel', mapel).in('siswa_id', list.map(s => s.id)).in('tahun_ajaran', [refs.tahun, lastYear])
+        : null;
       if (!alive) return;
-      setStudents((stu.data || []) as Student[]); setScores(next); setLoading(false);
+      const failure = stu.error || rows?.error;
+      if (failure) { setNotice({ kind: 'err', text: errText(failure) }); setLoading(false); return; }
+      const now: Scores = {};
+      const before: Scores = {};
+      ((rows?.data || []) as Row[]).forEach(r => {
+        if (r.tahun_ajaran === refs.tahun && r.semester === SEMESTER) now[r.siswa_id] = r.nilai ?? '';
+        if (r.tahun_ajaran === lastYear && r.semester === '2') before[r.siswa_id] = r.nilai ?? '';
+      });
+      setStudents(list); setScores(now); setSaved(now); setPrevious(before); setLoading(false);
     })();
     return () => { alive = false; };
-  }, [kelasId, mapelId, refs.tahunId, refs.semester, tick]);
-
-  const mapelName = refs.mapel.find(m => String(m.id) === mapelId)?.nama ?? '';
-  const filled = useMemo(() => students.filter(s => (scores[s.id] ?? '').trim() !== '').length, [students, scores]);
+  }, [kelasId, mapel, refs.tahun, lastYear, tick]);
 
   async function save() {
-    if (!refs.tahunId) return;
-    const entries: { siswa_id: number; skor: number }[] = [];
-    const cleared: number[] = [];
+    const entries: { siswa_id: number; mapel: string; semester: string; tahun_ajaran: string; nilai: string; updated_at: string }[] = [];
     for (const s of students) {
       const raw = (scores[s.id] ?? '').trim().replace(',', '.');
-      if (raw === '') { cleared.push(s.id); continue; }
+      if (raw === (saved[s.id] ?? '')) continue;
       const n = Number(raw);
-      if (!Number.isFinite(n) || n < 0 || n > 100) { setNotice({ kind: 'err', text: 'Nilai ' + s.nama + ' harus antara 0 dan 100.' }); return; }
-      entries.push({ siswa_id: s.id, skor: n });
+      if (raw !== '' && (!Number.isFinite(n) || n < 0 || n > 100)) { setNotice({ kind: 'err', text: 'Nilai ' + s.nama + ' harus antara 0 dan 100.' }); return; }
+      entries.push({ siswa_id: s.id, mapel, semester: SEMESTER, tahun_ajaran: refs.tahun, nilai: raw, updated_at: new Date().toISOString() });
     }
+    if (!entries.length) { setNotice({ kind: 'ok', text: 'Tidak ada nilai yang berubah.' }); return; }
     setSaving(true); setNotice(noNotice);
-    try {
-      const key = {
-        kelas_id: Number(kelasId), mapel_id: Number(mapelId), tahun_ajaran_id: refs.tahunId,
-        semester: refs.semester, jenis_penilaian: 'Nilai Rapor',
-      };
-      let id: number | null = (await supabase.from('penilaian').select('id').match(key).maybeSingle()).data?.id ?? null;
-      if (!id) {
-        const created = await supabase.from('penilaian')
-          .insert({ ...key, tanggal: new Date().toISOString().slice(0, 10) }).select('id').single();
-        id = created.data?.id ?? (await supabase.from('penilaian').select('id').match(key).maybeSingle()).data?.id ?? null;
-        if (!id) throw created.error ?? new Error('Data penilaian gagal dibuat.');
-      }
-      if (entries.length) {
-        const up = await supabase.from('penilaian_siswa')
-          .upsert(entries.map(e => ({ penilaian_id: id, ...e })), { onConflict: 'penilaian_id,siswa_id' });
-        if (up.error) throw up.error;
-      }
-      if (cleared.length) {
-        const del = await supabase.from('penilaian_siswa').delete().eq('penilaian_id', id).in('siswa_id', cleared);
-        if (del.error) throw del.error;
-      }
-      setNotice({ kind: 'ok', text: entries.length + ' nilai ' + mapelName + ' berhasil disimpan.' });
-    } catch (e) {
-      setNotice({ kind: 'err', text: errText(e, 'Nilai gagal disimpan.') });
-    } finally { setSaving(false); }
+    const { error } = await supabase.from('simpatik_nilai_rapor').upsert(entries, { onConflict: 'siswa_id,mapel,semester,tahun_ajaran' });
+    if (error) setNotice({ kind: 'err', text: errText(error, 'Nilai gagal disimpan.') });
+    else {
+      setSaved(p => { const next = { ...p }; entries.forEach(e => { next[e.siswa_id] = e.nilai; }); return next; });
+      setNotice({ kind: 'ok', text: entries.length + ' nilai ' + mapel + ' berhasil disimpan.' });
+    }
+    setSaving(false);
   }
 
   return (
-    <div className="stack">
+    <div className="stack nilai">
       <div className="toolrow">
         <span className="tool-ico"><ClipboardList size={22} /></span>
         <p>Input nilai per mata pelajaran</p>
@@ -95,36 +95,45 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       {refs.error && <p className="msg err">{refs.error}</p>}
       <section className="card">
         <Field label="Kelas">
-          <select value={kelasId} onChange={e => setKelasId(e.target.value)}>
-            {refs.kelas.map(k => <option key={k.id} value={k.id}>{kelasLabel(k)}</option>)}
+          <select value={kelasId} onChange={e => setKelasId(e.target.value)} disabled={saving}>
+            <option value="">— Pilih Kelas —</option>
+            {refs.kelas.map(k => <option key={k.id} value={k.id}>{k.tingkat}</option>)}
           </select>
         </Field>
         <Field label="Mata Pelajaran">
-          <select value={mapelId} onChange={e => setMapelId(e.target.value)}>
-            {refs.mapel.map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
+          <select value={mapel} onChange={e => setMapel(e.target.value)} disabled={saving}>
+            <option value="">— Pilih Mapel —</option>
+            {MAPEL.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </Field>
       </section>
-      <section className="card">
-        <div className="list-head"><strong>{students.length} Siswa</strong><span>Nilai: {mapelName}</span></div>
-        {loading ? <div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div> : (
-          <ul className="score-list">
-            {students.map(s => (
-              <li key={s.id}>
-                <div><b>{s.nama}</b><small>NIS: {s.nis || '-'} • NISN: {s.nisn || '-'}</small></div>
-                <input className="score-input" inputMode="decimal" placeholder="0-100" value={scores[s.id] ?? ''}
-                  onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
-              </li>
-            ))}
-            {!students.length && <li className="empty">Belum ada siswa di kelas ini.</li>}
-          </ul>
-        )}
-        {!loading && students.length > 0 && <p className="hint">{filled} dari {students.length} siswa sudah terisi.</p>}
-      </section>
+      {chosen && (
+        <section className="card">
+          <div className="list-head"><strong>{students.length} Siswa</strong><span>Nilai: {mapel}</span></div>
+          <p className="hint">Kolom kiri = nilai Semester 2 {lastYear} (tidak dapat diubah).</p>
+          <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
+          {kelas?.tingkat === 7 && <p className="nilai-kkm">KKM Kelas 7 • Semester 1: Aktif <b>80-90</b> • Tahfiz <b>80-85</b></p>}
+          {loading ? <div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div> : (
+            <ul className="nilai-list">
+              {students.map(s => (
+                <li className="nilai-row" key={s.id}>
+                  <div><b>{s.nama}</b>{s.is_tahfiz && <span className="nilai-tahfiz">Tahfiz</span>}<small>NIS: {s.nis || '-'} • NISN: {s.nisn || '-'}</small></div>
+                  <span className="nilai-lalu">{previous[s.id] || '-'}</span>
+                  <input inputMode="decimal" aria-label={'Nilai ' + s.nama} value={scores[s.id] ?? ''}
+                    onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
+                </li>
+              ))}
+              {!students.length && <li className="empty">Belum ada siswa di kelas ini.</li>}
+            </ul>
+          )}
+        </section>
+      )}
       <Msg notice={notice} />
-      <button className="btn-primary block" onClick={() => void save()} disabled={saving || loading || !students.length}>
-        {saving ? <LoaderCircle className="spin" size={20} /> : <Save size={20} />} Simpan Nilai
-      </button>
+      {chosen && (
+        <button className="btn-primary block" onClick={() => void save()} disabled={saving || loading || !students.length}>
+          {saving ? <LoaderCircle className="spin" size={20} /> : <Save size={20} />} Simpan Nilai
+        </button>
+      )}
     </div>
   );
 }
