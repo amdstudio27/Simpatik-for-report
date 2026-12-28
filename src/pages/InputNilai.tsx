@@ -55,10 +55,8 @@ export default function InputNilai({ refs }: { refs: Refs }) {
     let alive = true;
     (async () => {
       setLoading(true); setNotice(noNotice); setStudents([]); setScores({}); setSaved({}); setPrevious({});
-      // Siswa Aktif lebih dulu, siswa Tahfiz dikumpulkan di bawah; masing-masing urut nama.
       const stu = await supabase.from('siswa').select('id,nama,is_tahfiz')
-        .eq('status', 'disetujui').eq('kelas_id', Number(kelasId))
-        .order('is_tahfiz', { ascending: true, nullsFirst: true }).order('nama');
+        .eq('status', 'disetujui').eq('kelas_id', Number(kelasId)).order('nama');
       const list = (stu.data || []) as Student[];
       const rows = list.length
         ? await supabase.from('simpatik_nilai_rapor').select('siswa_id,nilai,semester,tahun_ajaran')
@@ -98,6 +96,11 @@ export default function InputNilai({ refs }: { refs: Refs }) {
     setSaving(false);
   }
 
+  const groups = [
+    { title: 'Siswa Aktif', range: kkm?.aktif, list: students.filter(s => !s.is_tahfiz) },
+    { title: 'Siswa Tahfiz', range: kkm?.tahfiz, list: students.filter(s => s.is_tahfiz) },
+  ];
+
   return (
     <div className="stack nilai">
       <div className="toolrow">
@@ -120,31 +123,31 @@ export default function InputNilai({ refs }: { refs: Refs }) {
           </select>
         </Field>
       </section>
-      {chosen && (
-        <section className="card">
-          {kelas && kkm && (
-            <p className="nilai-kkm">
-              KKM kelas {TINGKAT[kelas.tingkat]} pada semester {refs.semester.toLowerCase()} adalah:<br />
-              Siswa Aktif : <b>{kkm.aktif}</b><br />
-              Siswa Tahfiz : <b>{kkm.tahfiz}</b>
-            </p>
-          )}
-          <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
-          {loading ? <div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div> : (
-            <ul className="nilai-list">
-              {students.map(s => (
-                <li className="nilai-row" key={s.id}>
-                  <div><b>{s.nama}</b>{s.is_tahfiz && <span className="nilai-tahfiz">Tahfiz</span>}</div>
-                  <span className="nilai-lalu">{previous[s.id] || '-'}</span>
-                  <input inputMode="decimal" aria-label={'Nilai ' + s.nama} placeholder={s.is_tahfiz ? kkm?.tahfiz : kkm?.aktif} value={scores[s.id] ?? ''}
-                    onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
-                </li>
-              ))}
-              {!students.length && <li className="empty">Belum ada siswa di kelas ini.</li>}
-            </ul>
-          )}
-        </section>
+      {chosen && kelas && kkm && (
+        <p className="nilai-kkm">
+          KKM kelas {TINGKAT[kelas.tingkat]} pada semester {refs.semester.toLowerCase()} adalah:<br />
+          Siswa Aktif : <b>{kkm.aktif}</b><br />
+          Siswa Tahfiz : <b>{kkm.tahfiz}</b>
+        </p>
       )}
+      {chosen && loading && <section className="card"><div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div></section>}
+      {chosen && !loading && groups.map(g => g.list.length > 0 && (
+        <section className="card" key={g.title}>
+          <h2 className="nilai-judul">{g.title}</h2>
+          <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
+          <ul className="nilai-list">
+            {g.list.map(s => (
+              <li className="nilai-row" key={s.id}>
+                <div><b>{s.nama}</b></div>
+                <span className="nilai-lalu">{previous[s.id] || '-'}</span>
+                <input inputMode="decimal" aria-label={'Nilai ' + s.nama} placeholder={g.range} value={scores[s.id] ?? ''}
+                  onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {chosen && !loading && !students.length && <section className="card"><div className="empty">Belum ada siswa di kelas ini.</div></section>}
       <Msg notice={notice} />
       {chosen && (
         <button className="btn-primary block" onClick={() => void save()} disabled={saving || loading || !students.length}>

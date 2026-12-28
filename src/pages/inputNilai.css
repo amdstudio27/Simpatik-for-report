@@ -10,8 +10,7 @@
 .shell .nilai .field{gap:6px}
 .shell .nilai .field>span{font-size:14px}
 .shell .nilai .field select{height:40px;border-radius:13px;font-size:14px;padding:0 12px}
-/* Disembunyikan: jumlah siswa, nama mapel, keterangan kolom, serta NIS/NISN */
-.shell .nilai .list-head,.shell .nilai .hint,.shell .nilai .nilai-row small{display:none}
+.nilai-judul{margin:0;font-size:15px;font-weight:800}
 .nilai-head,.nilai-row{display:grid;grid-template-columns:minmax(0,1fr) 56px 80px;gap:8px;align-items:center}
 .nilai-head{font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--mut)}
 .nilai-head span:not(:first-child){text-align:center}
@@ -20,7 +19,6 @@
 .nilai-row{padding:9px 0;border-top:1px solid var(--line)}
 .nilai-row:first-child{border-top:0}
 .nilai-row b{font-size:14px;font-weight:600}
-.nilai-tahfiz{display:inline-block;margin-left:6px;background:#dcfce7;color:#15803d;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700}
 .nilai-lalu,.nilai-row input{height:36px;width:100%;border-radius:13px;border:1px solid var(--line);text-align:center;font-size:16px;outline:none;padding:0}
 .nilai-lalu{display:grid;place-items:center;background:var(--bg);color:var(--mut)}
 .nilai-row input{background:#fff}
