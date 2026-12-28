@@ -1,11 +1,7 @@
 /* Ukuran ringkas mengikuti contoh tampilan */
 .shell .nilai{gap:12px}
-.shell .nilai .toolrow{gap:10px;padding:0}
-.shell .nilai .toolrow p{font-size:12.5px}
-.shell .nilai .tool-ico{width:32px;height:32px;border-radius:11px;background:#fffbeb;color:#d97706}
-.shell .nilai .tool-ico svg{width:17px;height:17px}
-.shell .nilai .link-btn{font-size:14px;gap:5px}
-.shell .nilai .link-btn svg{width:15px;height:15px}
+/* Baris judul kecil dan tombol Muat ulang tidak ditampilkan */
+.shell .nilai .toolrow{display:none}
 .shell .nilai .card{padding:16px;gap:12px;border-radius:16px}
 .shell .nilai .field{gap:6px}
 .shell .nilai .field>span{font-size:14px}
