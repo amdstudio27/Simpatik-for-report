@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'simpatik-report-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
-const APP_BASE = '/Simpatik-for-report/';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
+const APP_BASE = '/';
 const CORE_ASSETS = [
   APP_BASE,
   APP_BASE + 'manifest.webmanifest',
