@@ -52,8 +52,10 @@ export default function InputNilai({ refs }: { refs: Refs }) {
     let alive = true;
     (async () => {
       setLoading(true); setNotice(noNotice); setStudents([]); setScores({}); setSaved({}); setPrevious({});
+      // Siswa Aktif lebih dulu, siswa Tahfiz dikumpulkan di bawah; masing-masing urut nama.
       const stu = await supabase.from('siswa').select('id,nama,nis,nisn,is_tahfiz')
-        .eq('status', 'disetujui').eq('kelas_id', Number(kelasId)).order('nama');
+        .eq('status', 'disetujui').eq('kelas_id', Number(kelasId))
+        .order('is_tahfiz', { ascending: true, nullsFirst: true }).order('nama');
       const list = (stu.data || []) as Student[];
       const rows = list.length
         ? await supabase.from('simpatik_nilai_rapor').select('siswa_id,nilai,semester,tahun_ajaran')
