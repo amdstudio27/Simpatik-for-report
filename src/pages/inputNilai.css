@@ -1,15 +1,12 @@
 /* Ukuran ringkas mengikuti contoh tampilan */
 .shell .nilai{gap:12px}
-/* Baris judul kecil dan tombol Muat ulang tidak ditampilkan */
-.shell .nilai .toolrow{display:none}
 .shell .nilai .card{padding:16px;gap:12px;border-radius:16px}
 .shell .nilai .field{gap:6px}
 .shell .nilai .field>span{font-size:14px}
 .shell .nilai .field select{height:40px;border-radius:13px;font-size:14px;padding:0 12px}
-.nilai-judul{margin:0;font-size:15px;font-weight:800}
-.nilai-head,.nilai-row{display:grid;grid-template-columns:minmax(0,1fr) 56px 80px;gap:8px;align-items:center}
+.nilai-head,.nilai-row{display:grid;grid-template-columns:minmax(0,1fr) 66px 76px;gap:8px;align-items:center}
 .nilai-head{font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--mut)}
-.nilai-head span:not(:first-child){text-align:center}
+.nilai-head span:not(:first-child){text-align:center;white-space:nowrap}
 .nilai-kkm{margin:0;background:var(--b-soft);color:var(--b);border-radius:11px;padding:9px 12px;font-size:12.5px;line-height:1.45}
 .nilai-list{list-style:none;margin:0;padding:0}
 .nilai-row{padding:9px 0;border-top:1px solid var(--line)}

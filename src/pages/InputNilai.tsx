@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ClipboardList, LoaderCircle, RefreshCw, Save } from 'lucide-react';
+import { LoaderCircle, Save } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { errText, type Refs } from '../lib/refs';
 import { Field, Msg, noNotice, type Notice } from '../components/ui';
@@ -40,7 +40,6 @@ export default function InputNilai({ refs }: { refs: Refs }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(noNotice);
-  const [tick, setTick] = useState(0);
 
   // Semester mengikuti pengaturan sekolah.
   const semester: '1' | '2' = refs.semester === 'Genap' ? '2' : '1';
@@ -74,7 +73,7 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       setStudents(list); setScores(now); setSaved(now); setPrevious(before); setLoading(false);
     })();
     return () => { alive = false; };
-  }, [kelasId, mapel, refs.tahun, semester, prevSemester, prevYear, tick]);
+  }, [kelasId, mapel, refs.tahun, semester, prevSemester, prevYear]);
 
   async function save() {
     const entries: { siswa_id: number; mapel: string; semester: string; tahun_ajaran: string; nilai: string; updated_at: string }[] = [];
@@ -97,17 +96,12 @@ export default function InputNilai({ refs }: { refs: Refs }) {
   }
 
   const groups = [
-    { title: 'Siswa Aktif', range: kkm?.aktif, list: students.filter(s => !s.is_tahfiz) },
-    { title: 'Siswa Tahfiz', range: kkm?.tahfiz, list: students.filter(s => s.is_tahfiz) },
+    { title: 'SISWA AKTIF', range: kkm?.aktif, list: students.filter(s => !s.is_tahfiz) },
+    { title: 'SISWA TAHFIZ', range: kkm?.tahfiz, list: students.filter(s => s.is_tahfiz) },
   ];
 
   return (
     <div className="stack nilai">
-      <div className="toolrow">
-        <span className="tool-ico"><ClipboardList size={22} /></span>
-        <p>Input nilai per mata pelajaran</p>
-        <button className="link-btn" onClick={() => setTick(n => n + 1)}><RefreshCw size={19} /> Muat ulang</button>
-      </div>
       {refs.error && <p className="msg err">{refs.error}</p>}
       <section className="card">
         <Field label="Kelas">
@@ -133,8 +127,7 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       {chosen && loading && <section className="card"><div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div></section>}
       {chosen && !loading && groups.map(g => g.list.length > 0 && (
         <section className="card" key={g.title}>
-          <h2 className="nilai-judul">{g.title}</h2>
-          <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
+          <div className="nilai-head"><span>{g.title}</span><span>SEM. LALU</span><span>NILAI</span></div>
           <ul className="nilai-list">
             {g.list.map(s => (
               <li className="nilai-row" key={s.id}>
