@@ -5,7 +5,7 @@ import { errText, type Refs } from '../lib/refs';
 import { Field, Msg, noNotice, type Notice } from '../components/ui';
 import './inputNilai.css';
 
-type Student = { id: number; nama: string; nis: string | null; nisn: string | null; is_tahfiz: boolean | null };
+type Student = { id: number; nama: string; is_tahfiz: boolean | null };
 type Row = { siswa_id: number; nilai: string | null; semester: string; tahun_ajaran: string };
 type Scores = Record<number, string>;
 
@@ -16,7 +16,6 @@ const MAPEL = [
   'Prakarya', 'TIK', 'Bahasa Daerah', 'Baca Tulis Al-Qur\'an', 'Bahasa Arab', 'Dirasah Islamiyah', 'Tahsin',
   'Bacaan Sholat, Doa dan Zikir', 'Tahfiz',
 ];
-const SEMESTER = '1';
 
 // Rentang KKM: tingkat kelas -> semester.
 const KKM: Record<number, Record<'1' | '2', { aktif: string; tahfiz: string }>> = {
@@ -24,6 +23,7 @@ const KKM: Record<number, Record<'1' | '2', { aktif: string; tahfiz: string }>> 
   8: { '1': { aktif: '83-90', tahfiz: '85-88' }, '2': { aktif: '84-90', tahfiz: '85-88' } },
   9: { '1': { aktif: '85-92', tahfiz: '85-90' }, '2': { aktif: '85-92', tahfiz: '85-90' } },
 };
+const TINGKAT: Record<number, string> = { 7: 'VII (Tujuh)', 8: 'VIII (Delapan)', 9: 'IX (Sembilan)' };
 
 function previousYear(tahun: string) {
   const [a, b] = tahun.split('/').map(Number);
@@ -42,9 +42,12 @@ export default function InputNilai({ refs }: { refs: Refs }) {
   const [notice, setNotice] = useState<Notice>(noNotice);
   const [tick, setTick] = useState(0);
 
-  const lastYear = previousYear(refs.tahun);
+  // Semester mengikuti pengaturan sekolah.
+  const semester: '1' | '2' = refs.semester === 'Genap' ? '2' : '1';
+  const prevSemester = semester === '1' ? '2' : '1';
+  const prevYear = semester === '1' ? previousYear(refs.tahun) : refs.tahun;
   const kelas = refs.kelas.find(k => String(k.id) === kelasId);
-  const kkm = kelas ? KKM[kelas.tingkat]?.[SEMESTER] : undefined;
+  const kkm = kelas ? KKM[kelas.tingkat]?.[semester] : undefined;
   const chosen = Boolean(kelasId && mapel && refs.tahun);
 
   useEffect(() => {
@@ -53,13 +56,13 @@ export default function InputNilai({ refs }: { refs: Refs }) {
     (async () => {
       setLoading(true); setNotice(noNotice); setStudents([]); setScores({}); setSaved({}); setPrevious({});
       // Siswa Aktif lebih dulu, siswa Tahfiz dikumpulkan di bawah; masing-masing urut nama.
-      const stu = await supabase.from('siswa').select('id,nama,nis,nisn,is_tahfiz')
+      const stu = await supabase.from('siswa').select('id,nama,is_tahfiz')
         .eq('status', 'disetujui').eq('kelas_id', Number(kelasId))
         .order('is_tahfiz', { ascending: true, nullsFirst: true }).order('nama');
       const list = (stu.data || []) as Student[];
       const rows = list.length
         ? await supabase.from('simpatik_nilai_rapor').select('siswa_id,nilai,semester,tahun_ajaran')
-          .eq('mapel', mapel).in('siswa_id', list.map(s => s.id)).in('tahun_ajaran', [refs.tahun, lastYear])
+          .eq('mapel', mapel).in('siswa_id', list.map(s => s.id)).in('tahun_ajaran', [refs.tahun, prevYear])
         : null;
       if (!alive) return;
       const failure = stu.error || rows?.error;
@@ -67,13 +70,13 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       const now: Scores = {};
       const before: Scores = {};
       ((rows?.data || []) as Row[]).forEach(r => {
-        if (r.tahun_ajaran === refs.tahun && r.semester === SEMESTER) now[r.siswa_id] = r.nilai ?? '';
-        if (r.tahun_ajaran === lastYear && r.semester === '2') before[r.siswa_id] = r.nilai ?? '';
+        if (r.tahun_ajaran === refs.tahun && r.semester === semester) now[r.siswa_id] = r.nilai ?? '';
+        if (r.tahun_ajaran === prevYear && r.semester === prevSemester) before[r.siswa_id] = r.nilai ?? '';
       });
       setStudents(list); setScores(now); setSaved(now); setPrevious(before); setLoading(false);
     })();
     return () => { alive = false; };
-  }, [kelasId, mapel, refs.tahun, lastYear, tick]);
+  }, [kelasId, mapel, refs.tahun, semester, prevSemester, prevYear, tick]);
 
   async function save() {
     const entries: { siswa_id: number; mapel: string; semester: string; tahun_ajaran: string; nilai: string; updated_at: string }[] = [];
@@ -82,7 +85,7 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       if (raw === (saved[s.id] ?? '')) continue;
       const n = Number(raw);
       if (raw !== '' && (!Number.isFinite(n) || n < 0 || n > 100)) { setNotice({ kind: 'err', text: 'Nilai ' + s.nama + ' harus antara 0 dan 100.' }); return; }
-      entries.push({ siswa_id: s.id, mapel, semester: SEMESTER, tahun_ajaran: refs.tahun, nilai: raw, updated_at: new Date().toISOString() });
+      entries.push({ siswa_id: s.id, mapel, semester, tahun_ajaran: refs.tahun, nilai: raw, updated_at: new Date().toISOString() });
     }
     if (!entries.length) { setNotice({ kind: 'ok', text: 'Tidak ada nilai yang berubah.' }); return; }
     setSaving(true); setNotice(noNotice);
@@ -119,15 +122,19 @@ export default function InputNilai({ refs }: { refs: Refs }) {
       </section>
       {chosen && (
         <section className="card">
-          <div className="list-head"><strong>{students.length} Siswa</strong><span>Nilai: {mapel}</span></div>
-          <p className="hint">Kolom kiri = nilai Semester 2 {lastYear} (tidak dapat diubah).</p>
+          {kelas && kkm && (
+            <p className="nilai-kkm">
+              KKM kelas {TINGKAT[kelas.tingkat]} pada semester {refs.semester.toLowerCase()} adalah:<br />
+              Siswa Aktif : <b>{kkm.aktif}</b><br />
+              Siswa Tahfiz : <b>{kkm.tahfiz}</b>
+            </p>
+          )}
           <div className="nilai-head"><span>SISWA</span><span>SEM. LALU</span><span>NILAI</span></div>
-          {kelas && kkm && <p className="nilai-kkm">KKM Kelas {kelas.tingkat} • Semester {SEMESTER}: Aktif <b>{kkm.aktif}</b> • Tahfiz <b>{kkm.tahfiz}</b></p>}
           {loading ? <div className="empty"><LoaderCircle className="spin" /> Memuat siswa…</div> : (
             <ul className="nilai-list">
               {students.map(s => (
                 <li className="nilai-row" key={s.id}>
-                  <div><b>{s.nama}</b>{s.is_tahfiz && <span className="nilai-tahfiz">Tahfiz</span>}<small>NIS: {s.nis || '-'} • NISN: {s.nisn || '-'}</small></div>
+                  <div><b>{s.nama}</b>{s.is_tahfiz && <span className="nilai-tahfiz">Tahfiz</span>}</div>
                   <span className="nilai-lalu">{previous[s.id] || '-'}</span>
                   <input inputMode="decimal" aria-label={'Nilai ' + s.nama} placeholder={s.is_tahfiz ? kkm?.tahfiz : kkm?.aktif} value={scores[s.id] ?? ''}
                     onChange={e => setScores(p => ({ ...p, [s.id]: e.target.value }))} />
