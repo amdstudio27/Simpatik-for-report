@@ -40,6 +40,16 @@ const roles = ['admin', 'super_admin', 'kepala_sekolah', 'operator', 'guru', 'wa
 const domain = '@smpialwasi-maros.sch.id';
 const drawerLogo = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
 
+// Halaman terakhir disimpan agar refresh tidak kembali ke Dashboard.
+const PAGE_KEY = 'erapor.halaman';
+function initialPage(): MenuId {
+  try {
+    const stored = sessionStorage.getItem(PAGE_KEY);
+    if (stored === 'Akun' || menus.some(m => m.id === stored)) return stored as MenuId;
+  } catch { /* penyimpanan browser tidak tersedia */ }
+  return 'Dashboard';
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [notificationBusy, setNotificationBusy] = useState(false);
@@ -62,9 +72,13 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [active, setActive] = useState<MenuId>('Dashboard');
+  const [active, setActive] = useState<MenuId>(initialPage);
   const [drawer, setDrawer] = useState(false);
   const refs = useRefs(Boolean(user));
+
+  useEffect(() => {
+    try { sessionStorage.setItem(PAGE_KEY, active); } catch { /* abaikan */ }
+  }, [active]);
 
   const verify = useCallback(async (u: User | null) => {
     if (!u) { setUser(null); setName(''); setRole(''); return; }
