@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle, ArrowLeft, Bell, CircleUserRound, Megaphone, ClipboardList, FileImage, FileText, GraduationCap, LayoutDashboard,
-  LoaderCircle, LogOut, Menu, NotebookPen, Printer, Settings, ShieldCheck, Target, Trophy, Users, X,
+  AlertCircle, ArrowLeft, Bell, BookOpen, ChevronRight, CircleUserRound, Compass, Megaphone, ClipboardList, FileSpreadsheet, FileText, GraduationCap, LayoutDashboard,
+  LoaderCircle, LogOut, Menu, Printer, Settings, ShieldCheck, Target, Trophy, X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
@@ -14,19 +14,21 @@ import InputNilai from './pages/InputNilai';
 import CapaianKompetensi from './pages/CapaianKompetensi';
 import CatatanWali from './pages/CatatanWali';
 import AnnouncementsPage from './pages/AnnouncementsPage';
+import './sidebar.css';
 
-type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Pengumuman' | 'Akun';
-const menus: { id: MenuId; icon: LucideIcon; sub: string }[] = [
-  { id: 'Dashboard', icon: LayoutDashboard, sub: 'Ringkasan rapor' },
+type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Cetak Nilai' | 'Pengumuman' | 'Akun';
+const menus: { id: MenuId; icon: LucideIcon; sub: string; label?: string }[] = [
+  { id: 'Dashboard', icon: LayoutDashboard, sub: 'Ringkasan & progres nilai' },
+  { id: 'Input Nilai', icon: ClipboardList, sub: 'Penilaian per mapel' },
+  { id: 'Capaian Kompetensi', icon: Target, sub: 'Deskripsi kompetensi mapel' },
+  { id: 'Catatan Wali Kelas', icon: FileText, sub: 'Keputusan & motivasi' },
+  { id: 'Ekstrakurikuler', label: 'Ekstra Kurikuler', icon: Compass, sub: 'Pramuka, OSIS, Tahfiz Qur\'an' },
+  { id: 'Prestasi', icon: Trophy, sub: 'Jenis prestasi & keterangan' },
+  { id: 'Cetak Rapor', icon: Printer, sub: 'Format resmi A4' },
+  { id: 'Cetak Nilai', icon: FileSpreadsheet, sub: 'Rekap nilai per mapel' },
+  { id: 'Sampul Rapor', icon: BookOpen, sub: 'Form data diri siswa' },
   { id: 'Pengumuman', icon: Megaphone, sub: 'Informasi sekolah' },
-  { id: 'Input Nilai', icon: ClipboardList, sub: 'Akademik' },
-  { id: 'Capaian Kompetensi', icon: Target, sub: 'Akademik' },
-  { id: 'Catatan Wali Kelas', icon: NotebookPen, sub: 'Keputusan & motivasi' },
-  { id: 'Ekstrakurikuler', icon: Users, sub: 'Kegiatan siswa' },
-  { id: 'Prestasi', icon: Trophy, sub: 'Penghargaan' },
-  { id: 'Sampul Rapor', icon: FileImage, sub: 'Dokumen' },
   { id: 'Pengaturan Rapor', icon: Settings, sub: 'Rapor' },
-  { id: 'Cetak Rapor', icon: Printer, sub: 'Rapor' },
 ];
 const bottom: { id: MenuId; label: string; icon: LucideIcon }[] = [
   { id: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,6 +38,7 @@ const bottom: { id: MenuId; label: string; icon: LucideIcon }[] = [
 ];
 const roles = ['admin', 'super_admin', 'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'guru_bk'];
 const domain = '@smpialwasi-maros.sch.id';
+const drawerLogo = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -156,17 +159,27 @@ export default function App() {
 
   return (
     <div className="shell">
-      {drawer && <button className="scrim" aria-label="Tutup menu" onClick={() => setDrawer(false)} />}
+      <button className={'scrim' + (drawer ? ' open' : '')} aria-label="Tutup menu" onClick={() => setDrawer(false)} />
       <aside className={'drawer' + (drawer ? ' open' : '')}>
         <div className="drawer-head">
-          <span className="brand-mark mini"><GraduationCap size={24} /></span>
-          <div><strong>SIMPATIK</strong><span>for Report</span></div>
-          <button className="round-btn" onClick={() => setDrawer(false)} aria-label="Tutup"><X size={20} /></button>
+          <img className="drawer-logo" src={drawerLogo} alt="Logo SMP Islam Al-Wasi’" />
+          <div><strong>E-Rapor</strong><span>SMP Islam Al-Wasi’</span><span className="drawer-tag">Kurikulum Merdeka</span></div>
+          <button className="drawer-close" onClick={() => setDrawer(false)} aria-label="Tutup"><X size={24} /></button>
         </div>
-        <nav>{menus.map(m => { const Icon = m.icon; return (
-          <button key={m.id} className={'nav-item' + (active === m.id ? ' selected' : '')} onClick={() => go(m.id)}><Icon size={20} /><span>{m.id}</span></button>
-        ); })}</nav>
-        <button className="nav-item logout" onClick={() => void logout()}><LogOut size={20} /><span>Keluar</span></button>
+        <nav>
+          <p className="drawer-label">MENU NAVIGASI</p>
+          {menus.map(m => { const Icon = m.icon; return (
+            <button key={m.id} className={'nav-item' + (active === m.id ? ' selected' : '')} onClick={() => go(m.id)}><Icon size={24} /><span><b>{m.label ?? m.id}</b><small>{m.sub}</small></span></button>
+          ); })}
+        </nav>
+        <div className="drawer-foot">
+          <button className="drawer-user" onClick={() => go('Akun')}>
+            <span className="drawer-avatar"><CircleUserRound size={24} /></span>
+            <span className="drawer-user-text"><b>{name}</b><small>{role.replaceAll('_', ' ')}</small></span>
+            <ChevronRight size={20} />
+          </button>
+          <button className="drawer-logout" onClick={() => void logout()} aria-label="Keluar"><LogOut size={22} /></button>
+        </div>
       </aside>
 
       <header className="topwrap"><div className="topcard">

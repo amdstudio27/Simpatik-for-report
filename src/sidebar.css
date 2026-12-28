@@ -1,0 +1,27 @@
+/* Sidebar E-Rapor: geser dari kiri saat dibuka, geser kembali saat ditutup */
+.shell .scrim{display:block;opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s linear .32s}
+.shell .scrim.open{opacity:1;visibility:visible;transition:opacity .32s ease}
+.shell .drawer{width:min(330px,82vw);padding:0;visibility:hidden;transform:translate3d(-105%,0,0);transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s linear .32s;will-change:transform}
+.shell .drawer.open{visibility:visible;transform:translate3d(0,0,0);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.shell .drawer-head{display:flex;align-items:flex-start;gap:12px;padding:max(20px,env(safe-area-inset-top)) 16px 16px;border-bottom:1px solid var(--line)}
+.shell .drawer-head .drawer-logo{width:52px;height:52px;object-fit:contain;flex:none}
+.shell .drawer-head div{flex:1;min-width:0}
+.shell .drawer-head strong{display:block;font-size:20px;font-weight:800;color:var(--ink)}
+.shell .drawer-head div span{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.shell .drawer-head div .drawer-tag{display:inline-block;margin-top:8px;background:var(--b-soft);color:var(--b);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.shell .drawer-close{border:0;background:none;padding:6px;display:grid;place-items:center;flex:none}
+.shell .drawer nav{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px}
+.shell .drawer-label{margin:0 12px 10px;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--mut)}
+.shell .drawer .nav-item{width:100%;height:auto;min-height:60px;padding:9px 14px;gap:16px;border-radius:14px;color:var(--mut)}
+.shell .drawer .nav-item b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.shell .drawer .nav-item small{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin-top:2px}
+.shell .drawer .nav-item svg{flex:none}
+.shell .drawer .nav-item.selected{background:var(--b-soft);color:var(--b)}
+.shell .drawer .nav-item.selected b{color:var(--b);font-weight:800}
+.shell .drawer-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 14px max(12px,env(safe-area-inset-bottom))}
+.shell .drawer-user{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:12px;padding:0;text-align:left}
+.shell .drawer-avatar{width:46px;height:46px;border-radius:50%;background:var(--b-soft);color:var(--b);display:grid;place-items:center;flex:none}
+.shell .drawer-user-text{flex:1;min-width:0}
+.shell .drawer-user-text b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell .drawer-user-text small{display:block;font-size:12px;color:var(--mut);text-transform:capitalize}
+.shell .drawer-logout{border:0;background:none;padding:8px;color:var(--mut);display:grid;place-items:center;flex:none}
