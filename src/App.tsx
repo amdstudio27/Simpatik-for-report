@@ -15,6 +15,7 @@ import CapaianKompetensi from './pages/CapaianKompetensi';
 import CatatanWali from './pages/CatatanWali';
 import AnnouncementsPage from './pages/AnnouncementsPage';
 import CetakRapor from './pages/CetakRapor';
+import PengaturanRapor from './pages/PengaturanRapor';
 import './sidebar.css';
 
 type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Cetak Nilai' | 'Pengumuman' | 'Akun';
@@ -147,7 +148,7 @@ export default function App() {
 
   const current = menus.find(m => m.id === active);
   const title = active === 'Akun' ? 'Akun' : active;
-  const subtitle = active === 'Akun' ? 'Profil staf' : current?.sub ?? '';
+  const subtitle = active === 'Akun' ? 'Profil staf' : active === 'Capaian Kompetensi' ? 'Akademik' : current?.sub ?? '';
 
   let body;
   if (active === 'Dashboard') body = <Dashboard refs={refs} onGo={go} />;
@@ -155,6 +156,7 @@ export default function App() {
   else if (active === 'Capaian Kompetensi') body = <CapaianKompetensi refs={refs} />;
   else if (active === 'Catatan Wali Kelas') body = <CatatanWali refs={refs} />;
   else if (active === 'Cetak Rapor') body = <CetakRapor refs={refs} />;
+  else if (active === 'Pengaturan Rapor') body = <PengaturanRapor />;
   else if (active === 'Sampul Rapor') body = <ReportCover />;
   else if (active === 'Pengumuman') body = <AnnouncementsPage />;
   else if (active === 'Akun') body = (
