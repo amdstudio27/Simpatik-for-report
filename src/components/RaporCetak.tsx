@@ -74,9 +74,11 @@ export default function RaporCetak({ students, tingkat, refs, onDone }: { studen
   if (!info) return <p className="muted">Menyiapkan rapor…</p>;
 
   const capaian = (name: string, index: number, nilai: number | null) => {
+    // Nilai belum masuk: kolom capaian ikut dikosongkan.
+    if (nilai === null) return '';
     const mapel = refs.mapel.find(m => m.nama === name) || refs.mapel[index];
     const text = (mapel && info.capaian.get(mapel.id) || '').trim();
-    if (!text || nilai === null) return text;
+    if (!text) return text;
     const level = nilai >= 90 ? 'sangat baik' : nilai >= 85 ? 'baik' : nilai >= 80 ? 'cukup' : 'kurang';
     const lead = 'Memiliki kemampuan yang ' + level;
     if (/^memiliki kemampuan/i.test(text)) return text.replace(/^memiliki kemampuan( yang (sangat baik|baik|cukup|kurang))?/i, lead);

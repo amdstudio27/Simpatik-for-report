@@ -15,8 +15,10 @@ const LEVELS = [
 // Sama dengan daftar siswa tidak aktif pada Sampul Rapor.
 const INACTIVE_IDS = new Set([71, 121, 125]);
 const isNumber = (v: Score['nilai']) => /^\s*\d+(\.\d+)?\s*$/.test(String(v ?? ''));
-const track = { height: 8, borderRadius: 4, marginTop: 10, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' } as const;
-const rowButton = { display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit', font: 'inherit', cursor: 'pointer' } as const;
+const card = { padding: '10px 14px' } as const;
+const small = { fontSize: 12 } as const;
+const track = { height: 6, borderRadius: 3, marginTop: 8, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' } as const;
+const rowButton = { display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit', font: 'inherit', fontSize: 14, lineHeight: 1.35, cursor: 'pointer' } as const;
 
 async function loadScores(semester: string, tahun: string) {
   const all: Score[] = [];
@@ -86,15 +88,15 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
   if (!data) return <div className="stack">{message || <p className="muted">Memuat progres rapor…</p>}</div>;
 
   if (!level || !detail) return (
-    <div className="stack">
+    <div className="stack" style={{ gap: 8 }}>
       {message}
       {LEVELS.map(l => {
         const s = summary(l.tingkat);
         return (
-          <section key={l.tingkat} className="card">
+          <section key={l.tingkat} className="card" style={card}>
             <button type="button" style={rowButton} onClick={() => { setTingkat(l.tingkat); setOpenId(null); window.scrollTo({ top: 0 }); }}>
-              <span><b>{l.nama} ({l.sebutan})</b><br /><small className="muted">{s.done} dari {s.students.length} siswa selesai</small></span>
-              <strong style={{ fontSize: 22 }}>{s.percent}% ›</strong>
+              <span><b>{l.nama} ({l.sebutan})</b><br /><span className="muted" style={small}>{s.done} dari {s.students.length} siswa selesai</span></span>
+              <strong style={{ fontSize: 18 }}>{s.percent}% ›</strong>
             </button>
             <div style={track}><div style={{ height: '100%', width: s.percent + '%', background: '#1d4ed8' }} /></div>
           </section>
@@ -103,50 +105,44 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
     </div>
   );
 
-  const print = (list: typeof detail.students) => {
-    const unfinished = list.filter(s => s.reasons.length).length;
-    if (unfinished && !window.confirm(unfinished + ' rapor belum lengkap. Tetap cetak?')) return;
-    setPrintList(list);
-  };
-
   return (
-    <div className="stack">
+    <div className="stack" style={{ gap: 8 }}>
       {message}
       <button type="button" className="btn-outline" onClick={() => setTingkat(null)}>← Semua kelas</button>
-      <section className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <b>Progres pengisian rapor {level.nama}</b>
-          <strong style={{ fontSize: 28, color: '#1d4ed8' }}>{detail.percent}%</strong>
+      <section className="card" style={card}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontSize: 14 }}>
+          <b>Progres pengisian rapor</b>
+          <strong style={{ fontSize: 22, color: '#1d4ed8' }}>{detail.percent}%</strong>
         </div>
         <div style={track}><div style={{ height: '100%', width: detail.percent + '%', background: '#1d4ed8' }} /></div>
-        <p style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '12px 0 0' }}>
+        <p style={{ display: 'flex', gap: 14, flexWrap: 'wrap', margin: '8px 0 0', fontSize: 13 }}>
           <span style={{ color: '#16a34a' }}>{detail.done} selesai</span>
           <span style={{ color: '#d97706' }}>{detail.students.length - detail.done} belum selesai</span>
           <span className="muted">{detail.students.length} siswa</span>
         </p>
       </section>
-      <button type="button" className="btn-primary block" disabled={!detail.students.length || Boolean(printList)} onClick={() => print(detail.students)}>Cetak semua rapor {level.nama}</button>
+      <button type="button" className="btn-primary block" disabled={!detail.students.length || Boolean(printList)} onClick={() => setPrintList(detail.students)}>Cetak semua rapor kelas {level.tingkat}</button>
       {printList && <RaporCetak students={printList} tingkat={level.tingkat} refs={refs} onDone={() => setPrintList(null)} />}
-      <h3>Pratinjau per siswa</h3>
+      <b style={{ fontSize: 14 }}>Pratinjau per siswa</b>
       {detail.students.map((s, i) => (
-        <section key={s.id} className="card">
+        <section key={s.id} className="card" style={card}>
           <button type="button" style={rowButton} aria-expanded={openId === s.id} onClick={() => setOpenId(openId === s.id ? null : s.id)}>
-            <span className="muted">{i + 1}</span>
+            <span className="muted" style={{ ...small, minWidth: 18 }}>{i + 1}</span>
             <span style={{ flex: 1 }}>
               <b>{s.nama || 'Nama belum diisi'}</b><br />
-              <small className="muted">{s.reasons.length ? 'Belum selesai · ' + s.reasons.join(', ') : 'Selesai'}</small>
+              <span className="muted" style={small}>{s.reasons.length ? 'Belum selesai · ' + s.reasons.join(', ') : 'Selesai'}</span>
             </span>
-            <span style={{ color: s.reasons.length ? '#d97706' : '#16a34a', fontSize: 20 }}>{s.reasons.length ? '!' : '✓'}</span>
+            <span style={{ color: s.reasons.length ? '#d97706' : '#16a34a' }}>{s.reasons.length ? '!' : '✓'}</span>
             <span className="muted">{openId === s.id ? '⌄' : '›'}</span>
           </button>
           {openId === s.id && (
-            <div style={{ marginTop: 12 }}>
+            <div style={{ marginTop: 8, fontSize: 13 }}>
               {s.own.map(n => (
-                <div key={n.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><span>{n.mapel}</span><b>{n.nilai}</b></div>
+                <div key={n.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>{n.mapel}</span><b>{n.nilai}</b></div>
               ))}
               <p className="muted">Sakit {s.note?.sakit ?? '-'} · Izin {s.note?.izin ?? '-'} · Tanpa keterangan {s.note?.alpa ?? '-'}</p>
               <p>{s.note?.catatan || 'Belum ada catatan wali kelas.'}</p>
-              <button type="button" className="btn-outline block" disabled={Boolean(printList)} onClick={() => print([s])}>Cetak rapor siswa ini</button>
+              <button type="button" className="btn-outline block" disabled={Boolean(printList)} onClick={() => setPrintList([s])}>Cetak rapor siswa ini</button>
             </div>
           )}
         </section>
