@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { errText, type Refs } from '../lib/refs';
+import RaporCetak, { type RaporSiswa } from '../components/RaporCetak';
 
 type Pupil = { id: number; nama: string | null; kelas_id: number | null };
 type Score = { siswa_id: number | string; mapel: string; nilai: string | number | null };
@@ -34,6 +35,7 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
   const [error, setError] = useState('');
   const [tingkat, setTingkat] = useState<number | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [printList, setPrintList] = useState<RaporSiswa[] | null>(null);
   const semester = refs.semester === 'Genap' ? '2' : '1';
   const tahun = refs.tahun.match(/\d{4}\/\d{4}/)?.[0] || '';
 
@@ -101,6 +103,12 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
     </div>
   );
 
+  const print = (list: typeof detail.students) => {
+    const unfinished = list.filter(s => s.reasons.length).length;
+    if (unfinished && !window.confirm(unfinished + ' rapor belum lengkap. Tetap cetak?')) return;
+    setPrintList(list);
+  };
+
   return (
     <div className="stack">
       {message}
@@ -117,8 +125,8 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
           <span className="muted">{detail.students.length} siswa</span>
         </p>
       </section>
-      <button type="button" className="btn-primary block" disabled>Cetak semua rapor {level.nama}</button>
-      <small className="muted">Tombol cetak aktif setelah format rapor folio dibuat.</small>
+      <button type="button" className="btn-primary block" disabled={!detail.students.length || Boolean(printList)} onClick={() => print(detail.students)}>Cetak semua rapor {level.nama}</button>
+      {printList && <RaporCetak students={printList} tingkat={level.tingkat} refs={refs} onDone={() => setPrintList(null)} />}
       <h3>Pratinjau per siswa</h3>
       {detail.students.map((s, i) => (
         <section key={s.id} className="card">
@@ -138,6 +146,7 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
               ))}
               <p className="muted">Sakit {s.note?.sakit ?? '-'} · Izin {s.note?.izin ?? '-'} · Tanpa keterangan {s.note?.alpa ?? '-'}</p>
               <p>{s.note?.catatan || 'Belum ada catatan wali kelas.'}</p>
+              <button type="button" className="btn-outline block" disabled={Boolean(printList)} onClick={() => print([s])}>Cetak rapor siswa ini</button>
             </div>
           )}
         </section>
