@@ -56,26 +56,31 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
   return (
     <div className="stack">
       {(refs.error || error) && <p className="msg err">{refs.error || error}</p>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-        {LEVELS.map(level => {
-          const ids = new Set(refs.kelas.filter(k => Number(k.tingkat) === level.tingkat).map(k => k.id));
-          const list = (data?.pupils || []).filter(p => p.kelas_id !== null && ids.has(p.kelas_id));
-          const total = list.length * mapelCount;
-          const filled = list.reduce((n, p) => n + (filledBy.get(String(p.id)) || 0), 0);
-          const percent = total ? Math.min(100, Math.round((filled / total) * 100)) : 0;
-          return (
-            <section key={level.tingkat} className="card" style={{ padding: '14px 8px', textAlign: 'center', minWidth: 0 }}>
-              <b>{level.nama}</b>
-              <div className="muted" style={{ fontSize: 12 }}>({level.sebutan})</div>
-              <strong style={{ display: 'block', fontSize: 26, margin: '8px 0' }}>{data ? percent + '%' : '…'}</strong>
-              <div style={{ height: 6, borderRadius: 3, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: percent + '%', background: '#16a34a' }} />
-              </div>
-              <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>{data ? list.length + ' siswa' : 'Memuat'}</div>
-            </section>
-          );
-        })}
-      </div>
+      <section className="card" style={{ padding: '4px 16px' }}>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {LEVELS.map((level, index) => {
+            const ids = new Set(refs.kelas.filter(k => Number(k.tingkat) === level.tingkat).map(k => k.id));
+            const list = (data?.pupils || []).filter(p => p.kelas_id !== null && ids.has(p.kelas_id));
+            const total = list.length * mapelCount;
+            const filled = list.reduce((n, p) => n + (filledBy.get(String(p.id)) || 0), 0);
+            const percent = total ? Math.min(100, Math.round((filled / total) * 100)) : 0;
+            return (
+              <li key={level.tingkat} style={{ padding: '14px 0', borderTop: index ? '1px solid rgba(128,128,128,0.2)' : 'none' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div>
+                    <b>{level.nama} ({level.sebutan})</b>
+                    <div className="muted" style={{ fontSize: 12 }}>{data ? list.length + ' siswa' : 'Memuat'}</div>
+                  </div>
+                  <strong style={{ fontSize: 22 }}>{data ? percent + '%' : '…'}</strong>
+                </div>
+                <div style={{ height: 6, borderRadius: 3, marginTop: 8, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: percent + '%', background: '#16a34a' }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }
