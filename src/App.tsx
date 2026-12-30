@@ -14,6 +14,7 @@ import InputNilai from './pages/InputNilai';
 import CapaianKompetensi from './pages/CapaianKompetensi';
 import CatatanWali from './pages/CatatanWali';
 import AnnouncementsPage from './pages/AnnouncementsPage';
+import CetakRapor from './pages/CetakRapor';
 import './sidebar.css';
 
 type MenuId = 'Dashboard' | 'Input Nilai' | 'Capaian Kompetensi' | 'Catatan Wali Kelas' | 'Ekstrakurikuler' | 'Prestasi' | 'Sampul Rapor' | 'Pengaturan Rapor' | 'Cetak Rapor' | 'Cetak Nilai' | 'Pengumuman' | 'Akun';
@@ -153,6 +154,7 @@ export default function App() {
   else if (active === 'Input Nilai') body = <InputNilai refs={refs} />;
   else if (active === 'Capaian Kompetensi') body = <CapaianKompetensi refs={refs} />;
   else if (active === 'Catatan Wali Kelas') body = <CatatanWali refs={refs} />;
+  else if (active === 'Cetak Rapor') body = <CetakRapor refs={refs} />;
   else if (active === 'Sampul Rapor') body = <ReportCover />;
   else if (active === 'Pengumuman') body = <AnnouncementsPage />;
   else if (active === 'Akun') body = (
