@@ -16,7 +16,7 @@ const LEVELS = [
 const INACTIVE_IDS = new Set([71, 121, 125]);
 const isNumber = (v: Score['nilai']) => /^\s*\d+(\.\d+)?\s*$/.test(String(v ?? ''));
 const card = { padding: '10px 14px' } as const;
-const small = { fontSize: 12 } as const;
+const small = { fontSize: 11 } as const;
 const track = { height: 6, borderRadius: 3, marginTop: 8, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' } as const;
 const rowButton = { display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit', font: 'inherit', fontSize: 14, lineHeight: 1.35, cursor: 'pointer' } as const;
 
@@ -108,14 +108,13 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
   return (
     <div className="stack" style={{ gap: 8 }}>
       {message}
-      <button type="button" className="btn-outline" onClick={() => setTingkat(null)}>← Semua kelas</button>
       <section className="card" style={card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontSize: 14 }}>
-          <b>Progres pengisian rapor</b>
+        <button type="button" style={rowButton} aria-label="Kembali ke semua kelas" onClick={() => setTingkat(null)}>
+          <b>‹ Progres pengisian rapor {level.nama}</b>
           <strong style={{ fontSize: 22, color: '#1d4ed8' }}>{detail.percent}%</strong>
-        </div>
+        </button>
         <div style={track}><div style={{ height: '100%', width: detail.percent + '%', background: '#1d4ed8' }} /></div>
-        <p style={{ display: 'flex', gap: 14, flexWrap: 'wrap', margin: '8px 0 0', fontSize: 13 }}>
+        <p style={{ display: 'flex', gap: 14, flexWrap: 'wrap', margin: '8px 0 0', fontSize: 12 }}>
           <span style={{ color: '#16a34a' }}>{detail.done} selesai</span>
           <span style={{ color: '#d97706' }}>{detail.students.length - detail.done} belum selesai</span>
           <span className="muted">{detail.students.length} siswa</span>
@@ -129,8 +128,8 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
           <button type="button" style={rowButton} aria-expanded={openId === s.id} onClick={() => setOpenId(openId === s.id ? null : s.id)}>
             <span className="muted" style={{ ...small, minWidth: 18 }}>{i + 1}</span>
             <span style={{ flex: 1 }}>
-              <b>{s.nama || 'Nama belum diisi'}</b><br />
-              <span className="muted" style={small}>{s.reasons.length ? 'Belum selesai · ' + s.reasons.join(', ') : 'Selesai'}</span>
+              <b>{s.nama || 'Nama belum diisi'}</b>
+              <span className="muted" style={{ ...small, display: 'block' }}>{s.reasons.length ? 'Belum selesai · ' + s.reasons.join(', ') : 'Selesai'}</span>
             </span>
             <span style={{ color: s.reasons.length ? '#d97706' : '#16a34a' }}>{s.reasons.length ? '!' : '✓'}</span>
             <span className="muted">{openId === s.id ? '⌄' : '›'}</span>
