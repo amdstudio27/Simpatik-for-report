@@ -2,15 +2,20 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { errText, type Refs } from '../lib/refs';
 
-type Pupil = { id: number; kelas_id: number | null };
+type Pupil = { id: number; nama: string | null; kelas_id: number | null };
 type Score = { siswa_id: number | string; mapel: string; nilai: string | number | null };
+type Note = { siswa_id: number; catatan: string | null; nomor: number[] | null; sakit: number; izin: number; alpa: number };
 
 const LEVELS = [
   { tingkat: 7, nama: 'Kelas VII', sebutan: 'Tujuh' },
   { tingkat: 8, nama: 'Kelas VIII', sebutan: 'Delapan' },
   { tingkat: 9, nama: 'Kelas IX', sebutan: 'Sembilan' },
 ];
+// Sama dengan daftar siswa tidak aktif pada Sampul Rapor.
+const INACTIVE_IDS = new Set([71, 121, 125]);
 const isNumber = (v: Score['nilai']) => /^\s*\d+(\.\d+)?\s*$/.test(String(v ?? ''));
+const track = { height: 8, borderRadius: 4, marginTop: 10, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' } as const;
+const rowButton = { display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit', font: 'inherit', cursor: 'pointer' } as const;
 
 async function loadScores(semester: string, tahun: string) {
   const all: Score[] = [];
@@ -25,62 +30,118 @@ async function loadScores(semester: string, tahun: string) {
 }
 
 export default function CetakRapor({ refs }: { refs: Refs }) {
-  const [data, setData] = useState<{ pupils: Pupil[]; scores: Score[] } | null>(null);
+  const [data, setData] = useState<{ pupils: Pupil[]; scores: Score[]; notes: Note[] } | null>(null);
   const [error, setError] = useState('');
+  const [tingkat, setTingkat] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
   const semester = refs.semester === 'Genap' ? '2' : '1';
   const tahun = refs.tahun.match(/\d{4}\/\d{4}/)?.[0] || '';
 
   useEffect(() => {
-    if (!refs.ready) return;
+    if (!refs.ready || !refs.tahunId) return;
+    const tahunId = refs.tahunId;
     let alive = true;
     (async () => {
       try {
-        const [st, scores] = await Promise.all([
-          supabase.from('siswa').select('id,kelas_id').eq('status', 'disetujui').limit(1000),
+        const [st, scores, notes] = await Promise.all([
+          supabase.from('siswa').select('id,nama,kelas_id').eq('status', 'disetujui').order('nama').limit(1000),
           loadScores(semester, tahun),
+          supabase.from('catatan_wali_kelas').select('siswa_id,catatan,nomor,sakit,izin,alpa').eq('tahun_ajaran_id', tahunId).eq('semester', refs.semester).limit(1000),
         ]);
         if (st.error) throw st.error;
-        if (alive) setData({ pupils: (st.data || []) as Pupil[], scores });
+        if (notes.error) throw notes.error;
+        if (alive) setData({ pupils: ((st.data || []) as Pupil[]).filter(p => !INACTIVE_IDS.has(p.id)), scores, notes: (notes.data || []) as Note[] });
       } catch (e) {
         if (alive) setError(errText(e, 'Progres rapor gagal dimuat.'));
       }
     })();
     return () => { alive = false; };
-  }, [refs.ready, semester, tahun]);
+  }, [refs.ready, refs.tahunId, refs.semester, semester, tahun]);
 
   const scores = (data?.scores || []).filter(s => isNumber(s.nilai));
-  const mapelCount = new Set(scores.map(s => s.mapel)).size;
-  const filledBy = new Map<string, number>();
-  scores.forEach(s => filledBy.set(String(s.siswa_id), (filledBy.get(String(s.siswa_id)) || 0) + 1));
+  const mapel = [...new Set(scores.map(s => s.mapel))];
+
+  const summary = (level: number) => {
+    const ids = new Set(refs.kelas.filter(k => Number(k.tingkat) === level).map(k => k.id));
+    const students = (data?.pupils || []).filter(p => p.kelas_id !== null && ids.has(p.kelas_id)).map(p => {
+      const own = scores.filter(s => String(s.siswa_id) === String(p.id));
+      const note = data?.notes.find(n => n.siswa_id === p.id);
+      const missing = mapel.length - new Set(own.map(s => s.mapel)).size;
+      const reasons: string[] = [];
+      if (!mapel.length) reasons.push('nilai belum diisi');
+      else if (missing > 0) reasons.push(missing + ' nilai mapel belum diisi');
+      if (!note?.nomor?.length) reasons.push('catatan wali kelas belum diisi');
+      return { ...p, own, note, reasons };
+    });
+    const done = students.filter(s => !s.reasons.length).length;
+    return { students, done, percent: students.length ? Math.round((done / students.length) * 100) : 0 };
+  };
+
+  const level = LEVELS.find(l => l.tingkat === tingkat);
+  const detail = level ? summary(level.tingkat) : null;
+  const message = (refs.error || error) && <p className="msg err">{refs.error || error}</p>;
+
+  if (!data) return <div className="stack">{message || <p className="muted">Memuat progres rapor…</p>}</div>;
+
+  if (!level || !detail) return (
+    <div className="stack">
+      {message}
+      {LEVELS.map(l => {
+        const s = summary(l.tingkat);
+        return (
+          <section key={l.tingkat} className="card">
+            <button type="button" style={rowButton} onClick={() => { setTingkat(l.tingkat); setOpenId(null); window.scrollTo({ top: 0 }); }}>
+              <span><b>{l.nama} ({l.sebutan})</b><br /><small className="muted">{s.done} dari {s.students.length} siswa selesai</small></span>
+              <strong style={{ fontSize: 22 }}>{s.percent}% ›</strong>
+            </button>
+            <div style={track}><div style={{ height: '100%', width: s.percent + '%', background: '#1d4ed8' }} /></div>
+          </section>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="stack">
-      {(refs.error || error) && <p className="msg err">{refs.error || error}</p>}
-      <section className="card" style={{ padding: '4px 16px' }}>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {LEVELS.map((level, index) => {
-            const ids = new Set(refs.kelas.filter(k => Number(k.tingkat) === level.tingkat).map(k => k.id));
-            const list = (data?.pupils || []).filter(p => p.kelas_id !== null && ids.has(p.kelas_id));
-            const total = list.length * mapelCount;
-            const filled = list.reduce((n, p) => n + (filledBy.get(String(p.id)) || 0), 0);
-            const percent = total ? Math.min(100, Math.round((filled / total) * 100)) : 0;
-            return (
-              <li key={level.tingkat} style={{ padding: '14px 0', borderTop: index ? '1px solid rgba(128,128,128,0.2)' : 'none' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                  <div>
-                    <b>{level.nama} ({level.sebutan})</b>
-                    <div className="muted" style={{ fontSize: 12 }}>{data ? list.length + ' siswa' : 'Memuat'}</div>
-                  </div>
-                  <strong style={{ fontSize: 22 }}>{data ? percent + '%' : '…'}</strong>
-                </div>
-                <div style={{ height: 6, borderRadius: 3, marginTop: 8, background: 'rgba(128,128,128,0.25)', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: percent + '%', background: '#16a34a' }} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      {message}
+      <button type="button" className="btn-outline" onClick={() => setTingkat(null)}>← Semua kelas</button>
+      <section className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <b>Progres pengisian rapor {level.nama}</b>
+          <strong style={{ fontSize: 28, color: '#1d4ed8' }}>{detail.percent}%</strong>
+        </div>
+        <div style={track}><div style={{ height: '100%', width: detail.percent + '%', background: '#1d4ed8' }} /></div>
+        <p style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '12px 0 0' }}>
+          <span style={{ color: '#16a34a' }}>{detail.done} selesai</span>
+          <span style={{ color: '#d97706' }}>{detail.students.length - detail.done} belum selesai</span>
+          <span className="muted">{detail.students.length} siswa</span>
+        </p>
       </section>
+      <button type="button" className="btn-primary block" disabled>Cetak semua rapor {level.nama}</button>
+      <small className="muted">Tombol cetak aktif setelah format rapor folio dibuat.</small>
+      <h3>Pratinjau per siswa</h3>
+      {detail.students.map((s, i) => (
+        <section key={s.id} className="card">
+          <button type="button" style={rowButton} aria-expanded={openId === s.id} onClick={() => setOpenId(openId === s.id ? null : s.id)}>
+            <span className="muted">{i + 1}</span>
+            <span style={{ flex: 1 }}>
+              <b>{s.nama || 'Nama belum diisi'}</b><br />
+              <small className="muted">{s.reasons.length ? 'Belum selesai · ' + s.reasons.join(', ') : 'Selesai'}</small>
+            </span>
+            <span style={{ color: s.reasons.length ? '#d97706' : '#16a34a', fontSize: 20 }}>{s.reasons.length ? '!' : '✓'}</span>
+            <span className="muted">{openId === s.id ? '⌄' : '›'}</span>
+          </button>
+          {openId === s.id && (
+            <div style={{ marginTop: 12 }}>
+              {s.own.map(n => (
+                <div key={n.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><span>{n.mapel}</span><b>{n.nilai}</b></div>
+              ))}
+              <p className="muted">Sakit {s.note?.sakit ?? '-'} · Izin {s.note?.izin ?? '-'} · Tanpa keterangan {s.note?.alpa ?? '-'}</p>
+              <p>{s.note?.catatan || 'Belum ada catatan wali kelas.'}</p>
+            </div>
+          )}
+        </section>
+      ))}
     </div>
   );
 }
