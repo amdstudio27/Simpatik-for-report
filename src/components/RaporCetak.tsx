@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
 import { errText, type Refs } from '../lib/refs';
+import { kalimatCapaian, predikat } from '../lib/capaian';
 
 export type RaporSiswa = {
   id: number; nama: string | null;
@@ -73,16 +74,11 @@ export default function RaporCetak({ students, tingkat, refs, onDone }: { studen
 
   if (!info) return <p className="muted">Menyiapkan rapor…</p>;
 
+  // Nilai belum masuk: kolom capaian ikut dikosongkan.
   const capaian = (name: string, index: number, nilai: number | null) => {
-    // Nilai belum masuk: kolom capaian ikut dikosongkan.
     if (nilai === null) return '';
     const mapel = refs.mapel.find(m => m.nama === name) || refs.mapel[index];
-    const text = (mapel && info.capaian.get(mapel.id) || '').trim();
-    if (!text) return text;
-    const level = nilai >= 90 ? 'sangat baik' : nilai >= 85 ? 'baik' : nilai >= 80 ? 'cukup' : 'kurang';
-    const lead = 'Memiliki kemampuan yang ' + level;
-    if (/^memiliki kemampuan/i.test(text)) return text.replace(/^memiliki kemampuan( yang (sangat baik|baik|cukup|kurang))?/i, lead);
-    return lead + (/^dalam\b/i.test(text) ? ' ' : ' dalam ') + text;
+    return kalimatCapaian((mapel && info.capaian.get(mapel.id)) || '', predikat(nilai));
   };
   const blankRows = (cols: number) => [1, 2, 3].map(n => (
     <tr key={n} style={{ height: '7mm' }}><td>{n}</td>{Array.from({ length: cols }, (_, i) => <td key={i} />)}</tr>
