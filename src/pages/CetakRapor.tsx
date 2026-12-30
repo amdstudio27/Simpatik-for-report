@@ -6,6 +6,7 @@ import RaporCetak, { type RaporSiswa } from '../components/RaporCetak';
 type Pupil = { id: number; nama: string | null; kelas_id: number | null };
 type Score = { siswa_id: number | string; mapel: string; nilai: string | number | null };
 type Note = { siswa_id: number; catatan: string | null; nomor: number[] | null; sakit: number; izin: number; alpa: number };
+type Capaian = { kelas_id: number; mapel_id: number; teks: string | null };
 
 const LEVELS = [
   { tingkat: 7, nama: 'Kelas VII', sebutan: 'Tujuh' },
@@ -33,7 +34,7 @@ async function loadScores(semester: string, tahun: string) {
 }
 
 export default function CetakRapor({ refs }: { refs: Refs }) {
-  const [data, setData] = useState<{ pupils: Pupil[]; scores: Score[]; notes: Note[] } | null>(null);
+  const [data, setData] = useState<{ pupils: Pupil[]; scores: Score[]; notes: Note[]; capaian: Capaian[] } | null>(null);
   const [error, setError] = useState('');
   const [tingkat, setTingkat] = useState<number | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -47,14 +48,15 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
     let alive = true;
     (async () => {
       try {
-        const [st, scores, notes] = await Promise.all([
+        const [st, scores, notes, cap] = await Promise.all([
           supabase.from('siswa').select('id,nama,kelas_id').eq('status', 'disetujui').order('nama').limit(1000),
           loadScores(semester, tahun),
           supabase.from('catatan_wali_kelas').select('siswa_id,catatan,nomor,sakit,izin,alpa').eq('tahun_ajaran_id', tahunId).eq('semester', refs.semester).limit(1000),
+          supabase.from('capaian_kompetensi').select('kelas_id,mapel_id,teks').eq('tahun_ajaran_id', tahunId).eq('semester', refs.semester).limit(1000),
         ]);
-        if (st.error) throw st.error;
-        if (notes.error) throw notes.error;
-        if (alive) setData({ pupils: ((st.data || []) as Pupil[]).filter(p => !INACTIVE_IDS.has(p.id)), scores, notes: (notes.data || []) as Note[] });
+        const failure = st.error || notes.error || cap.error;
+        if (failure) throw failure;
+        if (alive) setData({ pupils: ((st.data || []) as Pupil[]).filter(p => !INACTIVE_IDS.has(p.id)), scores, notes: (notes.data || []) as Note[], capaian: (cap.data || []) as Capaian[] });
       } catch (e) {
         if (alive) setError(errText(e, 'Progres rapor gagal dimuat.'));
       }
@@ -71,9 +73,14 @@ export default function CetakRapor({ refs }: { refs: Refs }) {
       const own = scores.filter(s => String(s.siswa_id) === String(p.id));
       const note = data?.notes.find(n => n.siswa_id === p.id);
       const missing = mapel.length - new Set(own.map(s => s.mapel)).size;
+      const filled = new Set((data?.capaian || []).filter(c => c.kelas_id === p.kelas_id && c.teks?.trim()).map(c => c.mapel_id));
+      const noCapaian = refs.mapel.filter(m => !filled.has(m.id)).length;
       const reasons: string[] = [];
       if (!mapel.length) reasons.push('nilai belum diisi');
       else if (missing > 0) reasons.push(missing + ' nilai mapel belum diisi');
+      if (noCapaian) reasons.push(noCapaian + ' capaian mapel belum diisi');
+      // Kehadiran dianggap terisi setelah disimpan, termasuk jika angkanya 0.
+      if (!note) reasons.push('kehadiran belum diisi');
       if (!note?.nomor?.length) reasons.push('catatan wali kelas belum diisi');
       return { ...p, own, note, reasons };
     });

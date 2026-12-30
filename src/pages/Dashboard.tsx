@@ -6,6 +6,7 @@ import './dashboard.css';
 
 type Pupil = { id: number; nama: string; kelas_id: number | null };
 type Score = { siswa_id: number | string; mapel: string; nilai: string | number | null };
+type Capaian = { kelas_id: number; mapel_id: number; teks: string | null };
 
 const LOGO = 'https://raw.githubusercontent.com/amdstudio27/Simpatik-SMP-Islam-Al-Wasi-/main/public/logo-alwasi.png';
 const isNumber = (v: Score['nilai']) => /^\s*\d+(\.\d+)?\s*$/.test(String(v ?? ''));
@@ -26,6 +27,7 @@ async function loadScores(semester: string, tahun: string) {
 export default function Dashboard({ refs, onGo }: { refs: Refs; onGo: (menu: string) => void }) {
   const [pupils, setPupils] = useState<Pupil[]>([]);
   const [scores, setScores] = useState<Score[]>([]);
+  const [capaian, setCapaian] = useState<Capaian[]>([]);
   const [me, setMe] = useState({ nama: '', peran: '' });
   const [news, setNews] = useState('');
   const [kelasId, setKelasId] = useState(0);
@@ -44,9 +46,14 @@ export default function Dashboard({ refs, onGo }: { refs: Refs; onGo: (menu: str
       if (st.error) throw st.error;
       setPupils((st.data || []) as Pupil[]);
       setScores(nilai);
+      if (refs.tahunId) {
+        const cap = await supabase.from('capaian_kompetensi').select('kelas_id,mapel_id,teks').eq('tahun_ajaran_id', refs.tahunId).eq('semester', refs.semester).limit(1000);
+        if (cap.error) throw cap.error;
+        setCapaian((cap.data || []) as Capaian[]);
+      }
     } catch (e) { setError(errText(e, 'Data dashboard gagal dimuat.')); }
     finally { setLoading(false); }
-  }, [semester, tahun]);
+  }, [semester, tahun, refs.tahunId, refs.semester]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -113,6 +120,19 @@ export default function Dashboard({ refs, onGo }: { refs: Refs; onGo: (menu: str
           <span className="home-mut">{s.filled} terisi • {s.missing} belum</span>
         </button>
       ); })}
+      <h3>Progres Capaian Kompetensi</h3>
+      {classes.map(c => {
+        const terisi = new Set(capaian.filter(x => x.kelas_id === c.id && x.teks?.trim()).map(x => x.mapel_id));
+        const n = refs.mapel.filter(m => terisi.has(m.id)).length;
+        const persen = pct(n, refs.mapel.length);
+        return (
+          <button key={c.id} className="home-card home-class" onClick={() => onGo('Capaian Kompetensi')}>
+            <span className="home-row"><b>{c.nama}</b><em>{persen}%<ChevronRight size={16} /></em></span>
+            <span className="home-track"><span style={{ width: persen + '%' }} /></span>
+            <span className="home-mut">{n}/{refs.mapel.length} mapel</span>
+          </button>
+        );
+      })}
       <div className="home-row"><h3>Peringkat Siswa per Kelas</h3><span className="home-mut">{selected?.list.length || 0} siswa</span></div>
       <section className="home-card home-rank">
         <select value={selected?.id || 0} onChange={e => setKelasId(Number(e.target.value))} aria-label="Pilih kelas">
