@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { aturSimulasi, resetSimulasi, simulasiAktif } from '../lib/simulasi';
+import RiwayatSemester from './RiwayatSemester';
 
 const PILIHAN = [
   { simulasi: false, judul: 'Data Simpatik SMP Islam Al-Wasi’', ket: 'Data asli. Perubahan tersimpan di database.' },
@@ -27,6 +28,7 @@ export default function PengaturanRapor() {
           Reset data simulasi
         </button>
       )}
+      {!simulasiAktif && <RiwayatSemester />}
     </div>
   );
 }
