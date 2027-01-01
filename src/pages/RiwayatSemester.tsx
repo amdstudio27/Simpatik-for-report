@@ -43,15 +43,35 @@ export default function RiwayatSemester() {
     if (error) throw error;
     if (!(hasil as any)?.ok) throw new Error((hasil as any)?.pesan);
     setSandi('');
-    const d = await muat();
-    // Form hanya terbuka bila ketiga PDF cadangan berhasil dibuat.
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-    setCadangan(LEVEL.map(k => ({ doc: buatRapor(d, k), nama: namaFile(d, k, `Cadangan_${stamp}_Rapor`) })));
-    const user = (await supabase.auth.getUser()).data.user?.id;
-    const key = `koreksi:${user}:${pilih.id}`;
-    let lama = KOSONG;
-    try { lama = JSON.parse(localStorage.getItem(key) || '') as Draf; } catch { /* belum ada draf */ }
-    setKunci(key); setDraf(lama); setData(d); setTerunduh(false); setSiswaId(''); setMode('koreksi');
+    try {
+      const d = await muat();
+      // Pastikan data tiap tingkat tersedia dan ketiga dokumen berhasil dibuat sebelum form dibuka.
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      const cadanganBaru = LEVEL.map(k => {
+        if (!d.murid.some(s => s.kelas === k)) throw new Error(`Data siswa kelas ${k} tidak tersedia; koreksi dibatalkan.`);
+        const doc = buatRapor(d, k);
+        if (doc.getNumberOfPages() < 1) throw new Error(`PDF cadangan kelas ${k} gagal dibuat.`);
+        return { doc, nama: namaFile(d, k, `Cadangan_${stamp}_Rapor`) };
+      });
+      const { data: akun, error: akunError } = await supabase.auth.getUser();
+      if (akunError || !akun.user) throw new Error('Sesi akun tidak tersedia. Silakan masuk kembali.');
+      const key = `koreksi:${akun.user.id}:${pilih.id}`;
+      let lama = KOSONG;
+      try {
+        const tersimpan = JSON.parse(localStorage.getItem(key) || 'null') as Partial<Draf> | null;
+        if (tersimpan && typeof tersimpan === 'object') {
+          lama = {
+            n: tersimpan.n && typeof tersimpan.n === 'object' ? tersimpan.n : {},
+            c: tersimpan.c && typeof tersimpan.c === 'object' ? tersimpan.c : {},
+          };
+        }
+      } catch { /* draf lokal tidak valid; mulai dengan draf kosong */ }
+      setKunci(key); setDraf(lama); setCadangan(cadanganBaru); setData(d); setTerunduh(false); setSiswaId(''); setMode('koreksi');
+    } catch (gagal) {
+      const { error: tutupError } = await supabase.rpc('tutup_koreksi');
+      if (tutupError) throw new Error(`Persiapan koreksi gagal dan sesi belum dapat ditutup: ${tutupError.message}`);
+      throw gagal;
+    }
   });
 
   const ubah = (baru: Draf) => {
@@ -118,8 +138,9 @@ export default function RiwayatSemester() {
             <label key={n.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <span>{n.mapel}</span>
               <input value={draf.n[n.id] ?? n.nilai} maxLength={3} style={{ width: 64, font: 'inherit' }} onChange={e => {
-                const next = { ...draf.n, [n.id]: e.target.value };
-                if (e.target.value === String(n.nilai)) delete next[n.id];
+                const id = String(n.id);
+                const next: Record<string, string> = { ...draf.n, [id]: e.target.value };
+                if (e.target.value === String(n.nilai)) delete next[id];
                 ubah({ ...draf, n: next });
               }} />
             </label>
