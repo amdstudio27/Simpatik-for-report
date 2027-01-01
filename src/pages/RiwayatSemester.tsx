@@ -118,8 +118,9 @@ export default function RiwayatSemester() {
             <label key={n.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <span>{n.mapel}</span>
               <input value={draf.n[n.id] ?? n.nilai} maxLength={3} style={{ width: 64, font: 'inherit' }} onChange={e => {
-                const next = { ...draf.n, [n.id]: e.target.value };
-                if (e.target.value === String(n.nilai)) delete next[n.id];
+                const id = String(n.id);
+                const next: Record<string, string> = { ...draf.n, [id]: e.target.value };
+                if (e.target.value === String(n.nilai)) delete next[id];
                 ubah({ ...draf, n: next });
               }} />
             </label>
